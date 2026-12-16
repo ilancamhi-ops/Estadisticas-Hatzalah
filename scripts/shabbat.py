@@ -15,8 +15,5 @@ def ventana(fecha):
     return vie,sab
 def es_shabbat(local_dt):
     if local_dt is None: return False
-    for k in (0,1,2):
-        ini,fin=ventana(local_dt.date()-dt.timedelta(days=0))
-        break
     ini,fin=ventana(local_dt.date())
     return ini<=local_dt<=fin

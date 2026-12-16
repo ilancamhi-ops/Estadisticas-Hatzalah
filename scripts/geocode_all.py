@@ -4,16 +4,19 @@ socket.setdefaulttimeout(20)
 src, outp = sys.argv[1], sys.argv[2]
 df = pd.read_excel(src, dtype=str)
 cache = json.load(open('geocache.json')) if os.path.exists('geocache.json') else {}
+# Nominatim (OpenStreetMap) pide que cada programa se identifique con un email de contacto; si no, puede bloquear las consultas.
+# El email va en config_local.json (fuera del repo): {"contacto_email": "..."}
+cfg = json.load(open('config_local.json')) if os.path.exists('config_local.json') else {}
+UA = 'HatzalahChileDashboard/1.0' + (f" ({cfg['contacto_email']})" if cfg.get('contacto_email') else '')
 def q(p):
     p = {**p, 'format': 'json', 'limit': 1, 'countrycodes': 'cl', 'viewbox': '-70.80,-33.25,-70.30,-33.60', 'bounded': 1}
-    req = urllib.request.Request('https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(p), headers={'User-Agent': 'HatzalahChileDashboard/1.0 (analisis interno)'})
+    req = urllib.request.Request('https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(p), headers={'User-Agent': UA})
     time.sleep(1.05)
     try: return json.load(urllib.request.urlopen(req, timeout=20))
     except Exception: return []
 out = json.load(open(outp)) if os.path.exists(outp) else {}
 n = 0
 for i, r in df.iterrows():
-    rid = str(r.iloc[2]) + ('#%d' % i if str(r.iloc[2]) in out and False else '')
     key = f'{i}'
     if key in out: continue
     addr, com = r.iloc[15], r.iloc[16] if pd.notna(r.iloc[16]) and r.iloc[16] != 'Otra' else ''

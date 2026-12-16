@@ -1,6 +1,19 @@
 import pandas as pd, numpy as np, re, json, sys, datetime as dt
+import os
 df=pd.read_excel(sys.argv[1],dtype=object)
 C=df.columns
+# Las columnas se leen por posición. Si el formulario cambia y una columna se mueve, los resultados salen mal sin error.
+# Por eso: la primera vez se guardan los encabezados de las columnas usadas (columnas_<archivo>.json, en la carpeta de trabajo);
+# las veces siguientes se comparan y el script se detiene si alguno cambió. Para aceptar el cambio: agregar --aceptar-columnas.
+USADAS=sorted({int(i) for i in re.findall(r'\bg\((\d+)\)',open(__file__).read())})
+huella={str(i):(str(C[i]) if i<len(C) else None) for i in USADAS}
+fh='columnas_'+os.path.splitext(os.path.basename(sys.argv[1]))[0]+'.json'
+if os.path.exists(fh) and '--aceptar-columnas' not in sys.argv:
+    antes=json.load(open(fh))
+    cambios=[f'columna {i}: antes "{antes.get(i)}", ahora "{huella[i]}"' for i in huella if antes.get(i)!=huella[i]]
+    if cambios:
+        sys.exit('ERROR: cambiaron columnas del Excel '+sys.argv[1]+':\n  '+'\n  '.join(cambios)+'\nRevisar analyze.py; si está bien, correr de nuevo con --aceptar-columnas.')
+json.dump(huella,open(fh,'w'),ensure_ascii=False,indent=0)
 g=lambda i: df.iloc[:,i]
 def _edad(x):
     m=re.match(r'\s*(\d+(?:[.,]\d+)?)\s*(m|mes)?',str(x),re.I)
@@ -82,7 +95,8 @@ def flags(r):
 d['alertas']=d.apply(flags,axis=1)
 d['nflags']=d['alertas'].map(len)
 d['tiene_sv']=d[['pas','fc','sat']].notna().any(axis=1)
-d.to_pickle(sys.argv[2] if len(sys.argv)>2 else 'clean.pkl')
+args=[a for a in sys.argv[1:] if not a.startswith('--')]
+d.to_pickle(args[1] if len(args)>1 else 'clean.pkl')
 v=d[d.excl=='']
 print('validos',len(v),'excl',d.excl.value_counts().to_dict())
 print(v.desenlace.value_counts())

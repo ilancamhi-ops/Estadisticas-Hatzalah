@@ -1,11 +1,17 @@
 # Genera data.js PÚBLICO: solo resultados agregados por vista (Todos, cada año, Solo APP), sin casos individuales.
 # Entrada: casos_all.json (build_all.py) y pub/calcs.json (precompute.js). Salida: ../data.js
-import json, math, os, statistics as st
+import json, math, os, random, subprocess, sys, statistics as st
 here = os.path.dirname(os.path.abspath(__file__))
 casos = json.load(open('casos_all.json'))['rows']
 pre = json.load(open(os.path.join('pub', 'calcs.json')))
-# iniciales_medicos.json (fuera del repo): {"Dr. Apellido": "Dr. XX", ...}
-INICIALES = json.load(open('iniciales_medicos.json')) if os.path.exists('iniciales_medicos.json') else {}
+# Médicos anónimos: cada médico recibe un número fijo ("Médico 3") guardado en medicos_numero.json (fuera del repo).
+# Los médicos nuevos reciben los números siguientes en orden aleatorio, así el número no revela nombre, antigüedad ni volumen.
+FNUM = 'medicos_numero.json'
+NUM = json.load(open(FNUM)) if os.path.exists(FNUM) else {}
+nuevos = sorted({r['medico'] for v in pre['views'].values() for r in v.get('por_medico', [])} - set(NUM))
+random.shuffle(nuevos)
+for m in nuevos: NUM[m] = len(NUM) + 1
+json.dump(NUM, open(FNUM, 'w'), ensure_ascii=False, indent=0)
 FILTROS = ['Todos', 'Rojo', 'Amarillo', 'Verde']
 R = 0.6; LAT0, LON0 = -33.40, -70.55
 kx, ky = 111.32 * math.cos(math.radians(LAT0)), 110.574
@@ -43,7 +49,8 @@ for k, (f, titulo) in VISTAS.items():
     calcs = pre['views'][k]
     calcs.pop('recurrentes', None)   # datos por paciente: no se publican
     for r in calcs.get('por_medico', []):
-        r['medico'] = INICIALES.get(r['medico'], 'Otro')
+        r['medico'] = f"Médico {NUM[r['medico']]}"
+    calcs.get('por_medico', []).sort(key=lambda r: int(r['medico'].split()[-1]))
     fechas = sorted(r['fecha'] for r in sub if r['fecha'])
     views[k] = {'calcs': calcs, 'mapa': mapa(sub), 'meta': {'titulo': titulo, 'desde': fechas[0], 'hasta': fechas[-1], 'informes': len(sub)}}
 con_pos = [r for r in casos if r['incluido'] and r['lat'] is not None and -33.48 <= r['lat'] <= -33.30 and -70.66 <= r['lon'] <= -70.42]
@@ -53,3 +60,5 @@ geo = json.load(open(os.path.join(here, 'comunas_geo.json'))); geo.pop('meta', N
 pub = {'views': views, 'anios': pre['anios'], 'bbox': bbox, 'comunas_geo': geo}
 open(os.path.join(here, '..', 'data.js'), 'w').write('// Datos agregados (sin casos individuales). Generado por scripts/make_public.py.\nwindow.HZ_DATA = ' + json.dumps(pub, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + ';\n')
 print('ok', {k: (v['meta']['informes'], v['mapa']['n_ubicados']) for k, v in views.items()})
+# Revisión de privacidad antes de publicar
+sys.exit(subprocess.run([sys.executable, '-I', os.path.join(here, 'verificar_publico.py'), os.path.join(here, '..', 'data.js')]).returncode)

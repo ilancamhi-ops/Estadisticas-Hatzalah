@@ -6,6 +6,8 @@ clean.pkl
 casos.json
 __pycache__/
 iniciales_medicos.json
+medicos_numero.json
+columnas_*.json
 pub/
 medicos_alias.json
 casos_all.json

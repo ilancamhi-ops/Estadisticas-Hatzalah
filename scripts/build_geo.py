@@ -1,10 +1,11 @@
 # Recorta y simplifica los límites comunales (caracena/chile-geojson, Región Metropolitana)
 # para el mapa de cobertura. Lo Barnechea se recorta a su zona urbana.
-import json
+import json, os, sys
 from shapely.geometry import shape, mapping, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
-SRC='/home/claude/geo/rm.geojson'
+# Uso: python3 build_geo.py rm.geojson   (escribe scripts/comunas_geo.json)
+SRC=sys.argv[1]
 KEEP=['Lo Barnechea','Las Condes','Vitacura','Providencia','Ñuñoa','La Reina','Peñalolén','Huechuraba','Recoleta','Santiago','Macul','Independencia','Conchalí','San Joaquín','Colina']
 CLIP=box(-70.70,-33.52,-70.40,-33.30)
 g=json.load(open(SRC))
@@ -27,5 +28,5 @@ for f in g['features']:
     c=geom.representative_point()
     feats.append({'type':'Feature','properties':{'comuna':n,'lon':round(c.x,5),'lat':round(c.y,5)},'geometry':m})
 code=open(__file__).read()
-json.dump({'type':'FeatureCollection','features':feats,'meta':[{'label':'build_geo.py','value':code,'type':'code','lang':'python'},{'label':'Fuente','value':'github.com/caracena/chile-geojson (13.geojson, Región Metropolitana)'}]},open('/home/claude/comunas_geo.json','w'),ensure_ascii=False)
+json.dump({'type':'FeatureCollection','features':feats,'meta':[{'label':'build_geo.py','value':code,'type':'code','lang':'python'},{'label':'Fuente','value':'github.com/caracena/chile-geojson (13.geojson, Región Metropolitana)'}]},open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'comunas_geo.json'),'w'),ensure_ascii=False)
 print(len(feats))

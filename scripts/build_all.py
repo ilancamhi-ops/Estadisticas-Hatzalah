@@ -1,15 +1,18 @@
 # Une los informes del formulario (dic 2023 - sep 2026) y de la app (desde sep 2026) en filas sin datos personales.
 # Uso: python3 build_all.py   (lee data2/rescates2024.xlsx y data/rescates.xlsx; escribe casos_all.json)
-import subprocess, sys, json, re
+import subprocess, sys, json, re, os
 import datetime as _dt
 import pandas as pd, numpy as np
 from triage_motivo import ESPERADO, NOMBRE
 from shabbat import es_shabbat, TZ
 
+HERE = os.path.dirname(os.path.abspath(__file__))   # carpeta scripts/ del repo (los scripts se corren desde la carpeta de trabajo)
+ACEPTAR = ['--aceptar-columnas'] if '--aceptar-columnas' in sys.argv else []
 FUENTES = [('formulario', 'data2/rescates2024.xlsx', 'clean2024.pkl'), ('app', 'data/rescates.xlsx', 'clean_app.pkl')]
 parts = []
 for fuente, xlsx, pkl in FUENTES:
-    subprocess.run([sys.executable, '-I', 'analyze.py', xlsx, pkl], check=True, capture_output=True)
+    p = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'analyze.py'), xlsx, pkl] + ACEPTAR, capture_output=True, text=True)
+    if p.returncode: sys.exit(p.stderr.strip())
     d = pd.read_pickle(pkl)
     d['fuente'] = fuente
     d['fila'] = range(len(d))
@@ -112,11 +115,22 @@ def conc(t, e):
     return 'Sub-triage leve' if b - a == 1 else 'Sub-triage grave'
 d['concordancia'] = [conc(t, e) for t, e in zip(d.triage, d.nivel_real)]
 
-# Triage sugerido (asignado caso a caso leyendo el motivo)
-T24 = ''.join(l.split(':')[1].strip() for l in open('triage2024.txt') if l.strip())
+# Triage sugerido (asignado caso a caso leyendo el motivo). Clave: n.º de rescate.
+# Formulario: scripts/triage2024.json {n.º de rescate: letra}. Si no existe, se crea una vez desde triage2024.txt
+# (una letra por fila, en el orden del Excel), solo si el n.º de letras coincide con el n.º de filas.
+F24 = os.path.join(HERE, 'triage2024.json')
+if os.path.exists(F24):
+    T24 = json.load(open(F24))
+else:
+    letras = ''.join(l.split(':')[1].strip() for l in open(os.path.join(HERE, 'triage2024.txt')) if l.strip())
+    ids24 = d.loc[d.fuente == 'formulario', 'id'].tolist()
+    if len(letras) != len(ids24):
+        sys.exit(f'ERROR: triage2024.txt tiene {len(letras)} letras y el formulario {len(ids24)} filas. No se puede alinear.')
+    T24 = dict(zip(ids24, letras))
+    json.dump(T24, open(F24, 'w'), ensure_ascii=False, indent=0)
+    print('Se creó scripts/triage2024.json (subirlo al repo; triage2024.txt ya no se usa).')
 def sug(r):
-    if r.fuente == 'app': return NOMBRE.get(ESPERADO.get(str(r.id).split('-')[0] if False else r.id))
-    return NOMBRE.get(T24[r.fila]) if r.fila < len(T24) else None
+    return NOMBRE.get((ESPERADO if r.fuente == 'app' else T24).get(r.id))
 d['triage_motivo'] = d.apply(sug, axis=1)
 d['conc_motivo'] = [conc(t, e) for t, e in zip(d.triage, d.triage_motivo)]
 
@@ -124,9 +138,22 @@ def ag(e):
     if pd.isna(e): return 'Sin dato'
     return '<18' if e < 18 else '18–64' if e < 65 else '65–79' if e < 80 else '80+'
 
-# Pacientes recurrentes y nuevos llamados (por nombre, sin "NN")
-key = d.nombre.fillna('').str.lower().str.replace(r'\s+', ' ', regex=True).str.strip()
-key = key.where(~key.isin(['nn', 'n/n', 'ne', 'nd', 'sin nombre', 'desconocido', '-', 'n n']) & (key.str.len() >= 5), '')
+# Pacientes recurrentes y nuevos llamados: por RUT (si es válido) o, si no hay RUT, por nombre (sin "NN").
+# El RUT y el nombre se usan solo aquí, en la carpeta de trabajo; no pasan a casos_all.json ni a la página.
+def rut_ok(x):
+    s = re.sub(r'[^0-9kK]', '', str(x) if pd.notna(x) else '').upper()
+    if len(s) < 8 or not s[:-1].isdigit(): return ''
+    cuerpo, dv = s[:-1].lstrip('0'), s[-1]
+    t, m = 0, 2
+    for c in reversed(cuerpo): t += int(c) * m; m = 2 if m == 7 else m + 1
+    esp = {10: 'K', 11: '0'}.get(11 - t % 11, str(11 - t % 11))
+    return 'rut:' + cuerpo if dv == esp and len(cuerpo) >= 7 else ''
+nom = d.nombre.fillna('').str.lower().str.replace(r'\s+', ' ', regex=True).str.strip()
+nom = nom.where(~nom.isin(['nn', 'n/n', 'ne', 'nd', 'sin nombre', 'desconocido', '-', 'n n']) & (nom.str.len() >= 5), '')
+ruts = d.rut.map(rut_ok)
+# Si un nombre aparece alguna vez con RUT válido, sus informes sin RUT se unen a ese RUT
+nom_a_rut = {n: r for n, r in zip(nom, ruts) if n and r}
+key = pd.Series([r or nom_a_rut.get(n) or ('nom:' + n if n else '') for r, n in zip(ruts, nom)], index=d.index)
 d['_key'] = key
 cnt = key[key != ''].value_counts()
 d['recurrente'] = key.map(lambda k: bool(k) and cnt.get(k, 0) > 1)
@@ -146,7 +173,7 @@ d['_gap'] = pd.Series(gap)
 
 # Médico de turno (nombre normalizado; la página pública usa iniciales)
 # medicos_alias.json (fuera del repo): [["texto a buscar", "Dr. Apellido"], ...]
-MED = json.load(open('medicos_alias.json')) if __import__('os').path.exists('medicos_alias.json') else []
+MED = json.load(open('medicos_alias.json')) if os.path.exists('medicos_alias.json') else []
 def medico(x):
     t = low(x)
     if not t: return 'Sin dato'
@@ -156,15 +183,17 @@ def medico(x):
     if 'no había' in t or 'no habia' in t: return 'Sin médico disponible'
     return 'Otro'
 
-# Coordenadas
-G_APP = json.load(open('geo_por_caso.json'))
-G_FORM = json.load(open('geo2024_por_fila.json'))
+# Coordenadas (geocode_all.py: una entrada por fila del Excel). geo_por_caso.json (por n.º de rescate) es el formato antiguo de la app.
+cargar = lambda f: json.load(open(f)) if os.path.exists(f) else None
+G_APP_FILA, G_APP_ID = cargar('geo_app_por_fila.json'), cargar('geo_por_caso.json') or {}
+G_FORM = cargar('geo2024_por_fila.json') or {}
 def geo(r):
-    g = G_APP.get(r.id) if r.fuente == 'app' else G_FORM.get(str(r.fila))
+    if r.fuente == 'app': g = G_APP_FILA.get(str(r.fila)) if G_APP_FILA is not None else G_APP_ID.get(r.id)
+    else: g = G_FORM.get(str(r.fila))
     return (round(g[0], 3), round(g[1], 3)) if g else (None, None)
 
 # config_local.json (fuera del repo): {"rescatista_excluir": "Nombre Apellido"}
-EXCLUIR = json.load(open('config_local.json')).get('rescatista_excluir', '') if __import__('os').path.exists('config_local.json') else ''
+EXCLUIR = json.load(open('config_local.json')).get('rescatista_excluir', '') if os.path.exists('config_local.json') else ''
 r2 = lambda x: None if pd.isna(x) else round(float(x), 1)
 rows = []
 for i, r in d.iterrows():
