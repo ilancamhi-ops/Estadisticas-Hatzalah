@@ -28,7 +28,7 @@
     const feats = window.HZ_DATA.comunas_geo.features;
     const w = el.clientWidth || 600, h = Math.min(Math.round(w * 0.72), 560);
     const b = window.HZ_DATA.bbox;
-    const ext = estado.modo === 'hex' ? {type: 'MultiPoint', coordinates: [[b[0], b[1]], [b[2], b[3]]]} : {type: 'FeatureCollection', features: feats};
+    const ext = estado.modo === 'hex' && b ? {type: 'MultiPoint', coordinates: [[b[0], b[1]], [b[2], b[3]]]} : {type: 'FeatureCollection', features: feats};
     const proj = d3.geoMercator().fitExtent([[4, 4], [w - 4, h - 4]], ext);
     const path = d3.geoPath(proj);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).style('overflow', 'hidden');

@@ -171,7 +171,7 @@ for k, g in d[d._key != ''].groupby('_key'):
         gap[i0] = (t1 - t0).total_seconds() / 3600
 d['_gap'] = pd.Series(gap)
 
-# Médico de turno (nombre normalizado; la página pública usa iniciales)
+# Médico de turno (nombre normalizado; la página pública no muestra médicos por separado)
 # medicos_alias.json (fuera del repo): [["texto a buscar", "Dr. Apellido"], ...]
 MED = json.load(open('medicos_alias.json')) if os.path.exists('medicos_alias.json') else []
 def medico(x):
@@ -192,8 +192,6 @@ def geo(r):
     else: g = G_FORM.get(str(r.fila))
     return (round(g[0], 3), round(g[1], 3)) if g else (None, None)
 
-# config_local.json (fuera del repo): {"rescatista_excluir": "Nombre Apellido"}
-EXCLUIR = json.load(open('config_local.json')).get('rescatista_excluir', '') if os.path.exists('config_local.json') else ''
 r2 = lambda x: None if pd.isna(x) else round(float(x), 1)
 rows = []
 for i, r in d.iterrows():
@@ -221,7 +219,7 @@ for i, r in d.iterrows():
         'franja': None if pd.isna(r.qtr1m) else ('Madrugada 00–07' if r.qtr1m < 480 else 'Día 08–19' if r.qtr1m < 1200 else 'Noche 20–23'),
         't_espera_amb': r2(r.t_amb_vs_r1), 'horas_a_rellamada': r2(r._gap),
         'rellamada_72h': bool(pd.notna(r._gap) and r._gap <= 72), 'rellamada_7d': bool(pd.notna(r._gap) and r._gap <= 168),
-        'lat': lat, 'lon': lon, 'medico': medico(r.medico), 'rescatista_excluido': bool(EXCLUIR) and EXCLUIR in str(r.equipo),
+        'lat': lat, 'lon': lon, 'medico': medico(r.medico),
         'triage_motivo': r.triage_motivo if isinstance(r.triage_motivo, str) else None, 'conc_motivo': r.conc_motivo,
         'c_triage': int(pd.notna(r.triage)), 'c_edad': int(pd.notna(r.edad)), 'c_tipo': int(pd.notna(r.tipo)),
         'c_pa': int(pd.notna(r.pas)), 'c_fc': int(pd.notna(r.fc)), 'c_fr': int(pd.notna(r.fr)), 'c_sat': int(pd.notna(r.sat)),

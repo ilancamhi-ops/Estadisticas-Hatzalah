@@ -1,11 +1,11 @@
 # Revisa data.js antes de publicar. Se detiene (código 1) si encuentra datos que no deben salir:
-# campos de casos individuales, RUT, emails, teléfonos o médicos con nombre. Además informa los grupos chicos (n < 3).
+# campos de casos individuales, RUT, emails, teléfonos o datos por médico. Además informa los grupos chicos (n < 3).
 # Uso: python3 verificar_publico.py ../data.js   (make_public.py lo corre solo al final)
 import json, re, sys
 txt = open(sys.argv[1] if len(sys.argv) > 1 else 'data.js', encoding='utf-8').read()
 D = json.loads(txt[txt.index('=') + 1:].strip().rstrip(';'))
 PROHIBIDOS = {'nombre', 'rut', 'direccion', 'dirección', 'lugar', 'motivo', 'id', 'llamado', 'fecha', 'paciente', 'paciente_rec',
-              'telefono', 'teléfono', 'email', 'rows', 'casos', 'recurrentes', 'indic', 'historia', 'impresion', 'equipo', 'r1'}
+              'telefono', 'teléfono', 'email', 'rows', 'casos', 'recurrentes', 'indic', 'historia', 'impresion', 'equipo', 'r1', 'medico', 'por_medico'}
 PATRONES = {'RUT': r'\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b', 'email': r'[\w.+-]+@[\w-]+\.[\w.]+', 'teléfono': r'\+?56\s?9\s?\d{4}\s?\d{4}'}
 errores, chicos = [], {}
 def recorrer(x, ruta):
@@ -20,8 +20,6 @@ def recorrer(x, ruta):
             if re.search(pat, x): errores.append(f'{nombre} en {ruta}: {x[:40]}')
 for vista, v in D['views'].items():
     recorrer(v['calcs'], f'{vista}.calcs')
-    for r in v['calcs'].get('por_medico', []):
-        if not re.fullmatch(r'Médico \d+', str(r['medico'])): errores.append(f'médico sin anonimizar en {vista}: {r["medico"]}')
     m = v['mapa']
     n = sum(1 for f in m['hex'].values() for h in f if h['n'] < 3) + sum(1 for f in m['comunas'].values() for c in f.values() if c['n'] < 3)
     if n: chicos[vista] = n
