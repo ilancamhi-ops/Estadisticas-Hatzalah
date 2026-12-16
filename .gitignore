@@ -1,0 +1,13 @@
+# Datos crudos con nombres, RUT y direcciones: nunca al repo
+*.xlsx
+geocache.json
+geo_por_caso.json
+clean.pkl
+casos.json
+__pycache__/
+iniciales_medicos.json
+pub/
+medicos_alias.json
+casos_all.json
+geo*_por_fila.json
+config_local.json

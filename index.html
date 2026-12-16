@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estadísticas Hatzalah Chile</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--hz-navy:#1f346d;--hz-navy-dark:#181c49;--hz-red:#f26b21;--hz-navy-txt:#1f346d;--hz-bar:#1f346d;--color-fg:#111827;--color-fg-muted:#454c59;--color-bg:#ffffff;--color-panel:#ffffff;--color-border-line:#d5dae2;--color-ok:#1f9d55;--color-warn:#d99a00;--color-bad:#d64545;
+--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-font-size-caption:14px;--cds-font-size-body:16px;--cds-font-size-heading:18px;--cds-font-size-title:32px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:22px;--cds-gap-xl:32px;--cds-pad-lg:16px;--cds-radius:10px;
+--cds-chart-grid:#e9ecf1;--cds-chart-axis:#c4c9d2;--cds-chart-muted:#9aa3b2;--cds-text-secondary:#454c59;
+--cds-surface-popover:#ffffff;--cds-border:#d9dde3;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);line-height:1.45}
+.page{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+.hz-head{display:flex;align-items:center;gap:16px;padding:16px 20px;margin:0 0 22px;background:var(--hz-navy);border-radius:12px;border-bottom:5px solid var(--hz-red);color:#fff}
+.hz-card{box-shadow:0 1px 3px rgba(31,52,109,.08)}
+.hz-kpis .hz-card{border-top:3px solid var(--hz-red)}
+html{color-scheme:light}
+body{line-height:1.55;-webkit-font-smoothing:antialiased;background:#eef1f6}
+.hz-anio,.hz-seg{background:#fff}
+.hz-big{font-family:var(--font-anthropic-sans)!important;font-weight:700!important;letter-spacing:-.5px}
+.hz-row{font-size:14.5px!important}
+.hz-table{font-size:14.5px!important}
+.hz-table th{color:var(--color-fg);font-weight:600}
+.hz-sub{color:var(--color-fg-muted)!important}
+.hz-hlab{font-size:12px!important;color:var(--color-fg-muted)!important}
+.hz-map .lbl{font-size:12.5px!important}
+.hz-head img{width:76px;height:76px;background:#fff;border-radius:50%;padding:2px}
+.hz-head h1{margin:0;font-size:26px;color:#fff;letter-spacing:.2px}
+.hz-head p{margin:3px 0 0;color:#d6dcf0;font-size:var(--cds-font-size-caption)}
+.hz h2{color:var(--hz-navy-txt);border-left:5px solid var(--hz-red);padding-left:10px}
+.hz-big{color:var(--hz-navy-txt)}
+.hz-card h3{color:var(--hz-navy-txt)}
+.hz-lead b{color:var(--hz-navy-txt)}
+.hz-vista{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.hz-anio{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg)}
+.hz-anio[hidden]{display:none}
+.hz-ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
+.hz-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:8px;overflow:hidden}
+.hz-seg button{border:0;background:transparent;color:var(--color-fg);padding:6px 12px;font:inherit;font-size:var(--cds-font-size-caption);cursor:pointer;border-right:1px solid var(--color-border-line)}
+.hz-seg button:last-child{border-right:0}
+.hz-seg button.on{background:var(--hz-navy);color:#fff}
+.hz-seg button.t-rojo.on{background:var(--color-bad)}.hz-seg button.t-amarillo.on{background:#c58a00}.hz-seg button.t-verde.on{background:var(--color-ok)}
+.hz-tip[hidden]{display:none}
+
+
+.hz{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.hz-lead{font-size:var(--cds-font-size-heading);color:var(--color-fg);max-width:60em;margin:0}
+.hz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--cds-gap-md)}
+.hz-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.hz-card h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.hz-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-sm)}
+.hz-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;display:block}
+.hz-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
+.hz-bars{display:flex;flex-direction:column;gap:6px;min-height:60px}
+.hz-row{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:var(--cds-gap-sm);align-items:center;font-size:var(--cds-font-size-caption)}
+.hz-track{background:var(--cds-chart-grid);border-radius:3px;height:14px;overflow:hidden}
+.hz-fill{height:100%;border-radius:3px}
+.hz-val{font-variant-numeric:tabular-nums;min-width:3.5em;text-align:right}
+.hz-tablewrap{overflow-x:auto}
+.hz-q{margin:0;padding-left:1.1em;font-size:var(--cds-font-size-caption);display:flex;flex-direction:column;gap:6px}
+.hz-map{position:relative;width:100%;min-height:320px}
+.hz-map svg{display:block;width:100%;height:auto}
+.hz-map .lbl{font-size:11px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-bg);stroke-width:3px;pointer-events:none}
+.hz-grad{display:inline-block;width:140px;height:10px;border-radius:2px;vertical-align:middle;margin:0 6px}
+.hz-recs{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+.hz-recs a{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-left:4px}
+.hz h2{margin:var(--cds-gap-md) 0 0}
+.hz-coll>summary{cursor:pointer;color:var(--color-fg)}
+.hz-coll>summary h3{display:inline;margin:0}
+.hz-coll[open]>summary{margin-bottom:var(--cds-gap-sm)}
+.hz-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.hz-table th,.hz-table td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top}
+.hz-table td.n,.hz-table th.n{text-align:right}
+.hz-hours{position:relative;display:flex;align-items:flex-end;gap:2px;height:140px}
+.hz-hcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.hz-hbar{background:var(--hz-c);border-radius:2px 2px 0 0;min-height:1px}
+.hz-hlab{font-size:10px;color:var(--cds-text-secondary);text-align:center;height:14px}
+.hz-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:4px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.hz-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
+.hz-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.hz-cell{display:block;text-align:center;padding:6px 4px;border-radius:3px}
+.hz-tri{font-weight:600}
+.hz-tri-Rojo{color:var(--color-bad)}
+.hz-tri-Amarillo{color:#b58900}
+.hz-tri-Verde{color:var(--color-ok)}
+.hz-res{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
+.hz-res-sobre{background:color-mix(in srgb,#3b82f6 16%,transparent);color:#2563eb}
+.hz-res-subleve{background:color-mix(in srgb,#8b5cf6 20%,transparent);color:#7c3aed}
+.hz-res-subgrave{background:#5b21b6;color:#fff}
+.hz-res-ok{color:var(--color-fg-muted);font-weight:400}
+.hz details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.hz details li{margin-bottom:4px}
+.hz-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+
+</style>
+</head>
+<body>
+<div class="page">
+<div class="hz-vista">
+  <div class="hz-seg" id="vista" role="group" aria-label="Casos a mostrar"><button data-v="todos" class="on">Todos</button><button data-v="app">Solo casos APP</button></div>
+  <select class="hz-anio" id="anio" aria-label="Año"><option value="">Todos los años</option></select>
+</div>
+<header class="hz-head">
+  <img src="logo.png" alt="Logo Hatzalah Chile">
+  <div><h1>Estadísticas Hatzalah Chile</h1><p><span id="hz-desc">—</span> · <span id="hz-rango">—</span></p></div>
+</header>
+<div class="hz" data-read lang="es">
+  <p class="hz-lead" id="resumen-frase">De <b data-draw="kpi" data-source="resumen" data-field="n_incluidos" data-row="0" class="dash-skeleton">—</b> rescates con datos suficientes, el triage despachado fue el adecuado para el motivo de llamada en <b data-draw="kpi" data-source="resumen" data-field="pct_conc_motivo" data-row="0" class="dash-skeleton">—</b> de los casos (sub-triage <b data-draw="kpi" data-source="resumen" data-field="pct_sub_motivo" data-row="0" class="dash-skeleton">—</b>). Según el desenlace, coincidió en <b data-draw="kpi" data-source="resumen" data-field="pct_conc" data-row="0" class="dash-skeleton">—</b> (sub-triage <b data-draw="kpi" data-source="resumen" data-field="pct_sub" data-row="0" class="dash-skeleton">—</b>, sobre-triage <b data-draw="kpi" data-source="resumen" data-field="pct_sobre" data-row="0" class="dash-skeleton">—</b>).</p>
+
+  <div class="hz-kpis" id="kpis">
+    <div class="hz-card" id="kpi-casos" data-embeddable><h3>Casos analizados</h3><p class="hz-sub">Excluidos: <span data-draw="kpi" data-source="resumen" data-field="n_excluidos" data-row="0">—</span> (prueba, vacíos o con muy poca info)</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="n_incluidos" data-row="0">—</span></div>
+    <div class="hz-card" id="kpi-conc-motivo" data-embeddable><h3>Triage adecuado al motivo</h3><p class="hz-sub">Triage despachado vs triage sugerido</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="pct_conc_motivo" data-row="0">—</span></div>
+    <div class="hz-card" id="kpi-conc" data-embeddable><h3>Triage acorde al desenlace</h3><p class="hz-sub">Triage despachado vs gravedad según desenlace</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="pct_conc" data-row="0">—</span></div>
+    <div class="hz-card" id="kpi-traslado" data-embeddable><h3>Traslado o derivación a SU</h3><p class="hz-sub">Sobre casos analizados</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="pct_traslado" data-row="0">—</span></div>
+    <div class="hz-card" id="kpi-llegada" data-embeddable><h3>Llamado → llegada R1</h3><p class="hz-sub">Mediana, minutos (QTR1→QTR3)</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="med_llegada_r1" data-row="0">—</span></div>
+    <div class="hz-card" id="kpi-amb" data-embeddable><h3>Llamado → llegada ambulancia</h3><p class="hz-sub">Mediana, minutos (QTR1→QTR4)</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="med_amb" data-row="0">—</span></div>
+    <div class="hz-card" id="kpi-edad" data-embeddable><h3>Pacientes ≥65 años</h3><p class="hz-sub">Mediana de edad: <span data-draw="kpi" data-source="resumen" data-field="mediana_edad" data-row="0">—</span> años</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="pct_65" data-row="0">—</span></div>
+    <div class="hz-card" id="kpi-recurrentes" data-embeddable><h3>Rescates de pacientes recurrentes</h3><p class="hz-sub"><span data-draw="kpi" data-source="resumen" data-field="n_rec_casos" data-row="0">—</span> rescates de <span data-draw="kpi" data-source="resumen" data-field="n_pac_rec" data-row="0">—</span> pacientes con ≥2 rescates</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="pct_recurrente" data-row="0">—</span></div>
+  </div>
+
+
+  <h2 id="despacho">1. Triage: ¿el color despachado fue el correcto?</h2>
+  <div class="hz-grid2">
+    <div class="hz-card" id="concord-motivo-card" data-embeddable>
+    <h3>1. Según el motivo de llamada</h3>
+    <p class="hz-sub">¿El color despachado correspondía a lo informado en el llamado? % de casos evaluables.</p>
+    <div class="hz-bars" data-draw="bars" data-source="concord_motivo" data-label="concordancia" data-value="pct" data-count="n" data-pct="1"></div>
+    </div>
+    <div class="hz-card" id="concord-card" data-embeddable>
+    <h3>2. Según el desenlace</h3>
+    <p class="hz-sub">¿El color despachado coincidió con la gravedad encontrada (traslado y hallazgos)? % de casos evaluables.</p>
+    <div class="hz-bars" data-draw="bars" data-source="concord" data-label="concordancia" data-value="pct" data-count="n" data-pct="1"></div>
+    </div>
+  </div>
+  <div class="hz-grid2">
+    <div class="hz-card" id="sub-categoria-card" data-embeddable>
+    <h3>Sub-triage por motivo, según tipo de caso</h3>
+    <p class="hz-sub">% de casos del tipo con triage despachado menor al sugerido. N.º de casos entre paréntesis.</p>
+    <div class="hz-bars" data-draw="bars" data-source="sub_categoria" data-label="categoria" data-value="pct_sub" data-count="n" data-pct="1"></div>
+    </div>
+  </div>
+  <div class="hz-card" id="triage-desenlace" data-embeddable>
+  <h3>Desenlace según triage</h3>
+  <p class="hz-sub">N.º de casos y % trasladados o derivados a SU</p>
+  <div class="hz-tablewrap"><table class="hz-table" data-source="por_triage" data-row-key="triage">
+  <thead><tr><th data-field="triage">Triage despachado</th><th class="n" data-field="n">Casos</th><th class="n" data-field="avanzado">Avanzado / crítico</th><th class="n" data-field="hatzalah">Ambulancia</th><th class="n" data-field="propios">Propios medios / SU</th><th class="n" data-field="domicilio">Queda en domicilio</th><th class="n" data-field="sin_registro">Sin registro</th><th class="n" data-field="pct_traslado">% a SU</th><th class="n" data-field="med_llegada">Llegada R1 (min)</th></tr></thead>
+  <tbody data-draw="portriage"></tbody>
+  </table></div>
+  </div>
+  <div class="hz-grid2">
+    <div class="hz-card" id="matriz-motivo-card" data-embeddable>
+    <h3>Triage despachado vs triage sugerido</h3>
+    <p class="hz-sub">N.º de casos. Diagonal = concordante.</p>
+    <div class="hz-tablewrap"><table class="hz-table" data-source="triage_motivo_m" data-row-key="triage">
+    <thead><tr><th data-field="triage">Despachado ↓ / Sugerido →</th><th class="n" data-field="Rojo">Rojo</th><th class="n" data-field="Amarillo">Amarillo</th><th class="n" data-field="Verde">Verde</th><th class="n" data-field="total">Total</th></tr></thead>
+    <tbody data-draw="matrizmotivo"></tbody>
+    </table></div>
+    </div>
+    <div class="hz-card" id="matriz-card" data-embeddable>
+    <h3>Triage despachado vs gravedad según desenlace</h3>
+    <p class="hz-sub">N.º de casos. Diagonal = concordante.</p>
+    <div class="hz-tablewrap"><table class="hz-table" id="matriz" data-source="triage_nivel" data-row-key="triage">
+    <thead><tr><th data-field="triage">Despachado ↓ / Gravedad →</th><th class="n" data-field="Alto">Alto</th><th class="n" data-field="Medio">Medio</th><th class="n" data-field="Bajo">Bajo</th><th class="n" data-field="Sin datos">Sin datos</th><th class="n" data-field="total">Total</th></tr></thead>
+    <tbody data-draw="matriz"></tbody>
+    </table></div>
+    </div>
+  </div>
+
+  <h2 id="cobertura">2. Tiempos y cobertura</h2>
+  <div class="hz-card" id="mapa-card">
+    <h3>Mapa de cobertura: tiempo promedio de llegada de R1</h3>
+    <p class="hz-sub">Minutos desde el llamado hasta la llegada de R1. Pasa el mouse sobre una zona para ver el detalle.</p>
+    <div class="hz-ctrl">
+      <div class="hz-seg" data-group="modo" role="group" aria-label="Tipo de mapa">
+        <button data-v="comunas" class="on">Comunas</button><button data-v="hex">Hexágonos (~1 km)</button>
+      </div>
+      <div class="hz-seg" data-group="triage" role="group" aria-label="Filtrar por triage">
+        <button data-v="Todos" class="on">Todos</button><button data-v="Rojo" class="t-rojo">Rojo</button><button data-v="Amarillo" class="t-amarillo">Amarillo</button><button data-v="Verde" class="t-verde">Verde</button>
+      </div>
+    </div>
+    <div class="hz-map" data-draw="mapa" role="img" aria-label="Mapa del tiempo promedio de llegada del primer rescatista"></div>
+    <div class="hz-legend" data-draw="mapaleyenda"></div>
+  </div>
+  <div class="hz-grid2">
+    <div class="hz-card" id="horas-card" data-embeddable>
+    <h3>Llamados por hora del día</h3>
+    <p class="hz-sub">N.º de llamados según la hora (QTR1)</p>
+    <div class="hz-hours" data-draw="horas" data-source="horas" role="img" aria-label="Número de llamados por hora del día"></div>
+    </div>
+    <div class="hz-card" id="dias-card" data-embeddable>
+    <h3>Llamados por día de la semana</h3>
+    <p class="hz-sub">N.º de llamados según el día (QTR1)</p>
+    <div class="hz-bars" data-draw="bars" data-source="dias" data-label="dia" data-value="n"></div>
+    </div>
+  </div>
+  <div class="hz-grid2">
+    <div class="hz-card" id="franja-card" data-embeddable>
+    <h3>Llegada de R1 por franja horaria</h3>
+    <p class="hz-sub">Mediana en minutos desde el llamado. N.º de casos entre paréntesis.</p>
+    <div class="hz-bars" data-draw="bars" data-source="llegada_franja" data-label="franja" data-value="mediana" data-count="n" data-fmt="min"></div>
+    </div>
+    <div class="hz-card" id="tiempos-card" data-embeddable>
+    <h3>Otros tiempos</h3>
+    <div class="hz-tablewrap"><table class="hz-table" data-source="operativo" data-row-key="indicador">
+    <thead><tr><th data-field="indicador">Indicador</th><th class="n" data-field="valor">Valor</th><th class="n" data-field="n">Casos con dato</th></tr></thead>
+    <tbody data-draw="operativo"></tbody>
+    </table></div>
+    </div>
+  </div>
+  <div class="hz-card" id="tramos-card" data-embeddable>
+    <h3>Tiempos por tramo</h3>
+    <p class="hz-sub">Mediana en minutos (entre paréntesis, el percentil 90). QTR1 = llamado, QTR2 = salida del rescatista, QTR3 = llegada de R1, QTR4 = llegada de ambulancia. No existe hora de despacho: QTR1→QTR2 incluye la atención del llamado, el despacho y la salida.</p>
+    <div class="hz-tablewrap"><table class="hz-table" data-source="tramos" data-row-key="tramo">
+    <thead><tr><th data-field="tramo">Tramo</th><th class="n" data-field="Todos">Todos</th><th class="n" data-field="Rojo">Rojo</th><th class="n" data-field="Amarillo">Amarillo</th><th class="n" data-field="Verde">Verde</th><th class="n" data-field="n">Casos con dato</th></tr></thead>
+    <tbody data-draw="tramos"></tbody>
+    </table></div>
+  </div>
+  <div class="hz-card" id="ambulancia-card" data-embeddable>
+    <h3>Coordinación con la ambulancia</h3>
+    <p class="hz-sub">Medianas en minutos. "Espera en escena" = desde que llega R1 hasta que llega la ambulancia (negativo = la ambulancia llegó antes).</p>
+    <div class="hz-tablewrap"><table class="hz-table" data-source="ambulancia" data-row-key="grupo">
+    <thead><tr><th data-field="grupo">Grupo</th><th class="n" data-field="n">Casos con dato</th><th class="n" data-field="espera">Espera en escena</th><th class="n" data-field="total">Llamado → ambulancia (mismos casos)</th></tr></thead>
+    <tbody data-draw="ambulancia"></tbody>
+    </table></div>
+    </div>
+
+  <h2 id="registro">3. Calidad del registro</h2>
+  <div class="hz-grid2">
+    <div class="hz-card" id="completitud-card" data-embeddable>
+    <h3>Campos completados</h3>
+    <p class="hz-sub">% de casos analizados con el campo lleno</p>
+    <div class="hz-bars" data-draw="bars" data-source="completitud" data-label="campo" data-value="pct" data-pct="1"></div>
+    </div>
+    <div class="hz-card" id="exclusion-card" data-embeddable>
+    <h3>Informes excluidos</h3>
+    <p class="hz-sub">No entran en el resto del análisis</p>
+    <div class="hz-bars" data-draw="bars" data-source="exclusiones" data-label="exclusion" data-value="n"></div>
+    </div>
+  </div>
+
+  <h2 id="pacientes">4. Pacientes</h2>
+  <div class="hz-grid2">
+    <div class="hz-card" id="categorias-card" data-embeddable>
+    <h3>Tipo de caso</h3>
+    <p class="hz-sub">Agrupado desde el motivo de llamada</p>
+    <div class="hz-bars" data-draw="bars" data-source="categorias" data-label="categoria" data-value="n"></div>
+    </div>
+    <div class="hz-card" id="edades-card" data-embeddable>
+    <h3>Edad</h3>
+    <p class="hz-sub">N.º de pacientes por grupo</p>
+    <div class="hz-bars" data-draw="bars" data-source="edades" data-label="grupo_edad" data-value="n"></div>
+    <h3 style="margin-top:var(--cds-gap-md)">Sexo</h3>
+    <div class="hz-bars" data-draw="bars" data-source="sexos" data-label="sexo" data-value="n"></div>
+    <h3 style="margin-top:var(--cds-gap-md)">Pacientes que volvieron a llamar</h3>
+    <p class="hz-sub">Mismo paciente con un nuevo llamado: <b><span data-draw="rell" data-source="rellamadas_res" data-field="n72" data-row="0">—</span></b> dentro de 72 h y <b><span data-draw="rell" data-source="rellamadas_res" data-field="n7d" data-row="0">—</span></b> dentro de 7 días.</p>
+    </div>
+  </div>
+
+  <h2 id="medicos">5. Médico de turno</h2>
+  <div class="hz-grid2">
+    <div class="hz-card" id="medico-su-card" data-embeddable>
+    <h3>% derivado a urgencia por médico</h3>
+    <p class="hz-sub">Excluye los rescates donde participó I.C. como rescatista. N.º de casos entre paréntesis.</p>
+    <div class="hz-bars" data-draw="bars" data-source="por_medico" data-label="medico" data-value="pct_su" data-count="n" data-pct="1"></div>
+    </div>
+    <div class="hz-card" id="medico-tabla-card" data-embeddable>
+    <h3>Desenlace y gravedad de los casos por médico</h3>
+    <p class="hz-sub">Para comparar: un médico con casos más graves debería derivar más. Con pocos casos por médico, las diferencias pueden ser azar.</p>
+    <div class="hz-tablewrap"><table class="hz-table" data-source="por_medico" data-row-key="medico">
+    <thead><tr><th data-field="medico">Médico</th><th class="n" data-field="n">Casos</th><th class="n" data-field="pct_su">A SU</th><th class="n" data-field="pct_dom">Domicilio</th><th class="n" data-field="pct_sr">Sin registro</th><th class="n" data-field="pct_rojo">Despacho rojo</th><th class="n" data-field="pct_alto">Gravedad alta</th></tr></thead>
+    <tbody data-draw="pormedico"></tbody>
+    </table></div>
+    </div>
+  </div>
+
+  <h2 id="shabbat">6. Shabbat</h2>
+  <div class="hz-card" id="shabbat-cmp-card" data-embeddable>
+  <h3>Shabbat vs resto de la semana</h3>
+  
+  <div class="hz-tablewrap"><table class="hz-table" data-source="shabbat_cmp" data-row-key="grupo">
+  <thead><tr><th data-field="grupo">Período</th><th class="n" data-field="n">Casos analizados</th><th class="n" data-field="pct_poca">Excluidos por poca info</th><th class="n" data-field="pct_sr">Sin desenlace registrado</th><th class="n" data-field="pct_pa">Con PA registrada</th><th class="n" data-field="pct_su">A SU</th><th class="n" data-field="med_llegada">Llegada R1 (min)</th><th class="n" data-field="pct_sub_mot">Sub-triage por motivo</th><th class="n" data-field="pct_sobre_mot">Sobre-triage por motivo</th><th class="n" data-field="pct_sub_des">Sub-triage por desenlace</th><th class="n" data-field="pct_sobre_des">Sobre-triage por desenlace</th></tr></thead>
+  <tbody data-draw="shabbatcmp"></tbody>
+  </table></div>
+  </div>
+
+  <details id="definiciones">
+    <summary>Definiciones y supuestos</summary>
+    <ul>
+      <li><b>Vistas</b>: "Todos" junta el formulario anterior (dic 2023 – sep 2026) y la app (desde sep 2026); se puede filtrar por año. "Solo casos APP" muestra solo los informes de la app.</li>
+      <li><b>Traslado avanzado / crítico</b>: traslado en ambulancia (Hatzalah o externa) con al menos un signo crítico: PAS &lt;90, SatO2 &lt;90 %, FR &gt;30, FC &gt;130 o &lt;40, GCS &lt;13, responde solo al dolor o inconsciente, Cincinnati positivo, o impresión grave/inestable. También el móvil avanzado registrado en la app.</li>
+      <li><b>Horas del formulario anterior</b>: se anotaban a mano y redondeadas, por eso QTR1→QTR2 suele aparecer como 0–1 min. Una llegada a los 0 minutos no se usa en los tiempos; los errores de AM/PM (+12 h) se corrigen; los tiempos imposibles (&gt;2 h) quedan sin dato.</li>
+      <li><b>Pacientes recurrentes</b>: mismo nombre en dos o más informes de todo el período (sin contar "NN").</li>
+      <li><b>Gravedad según desenlace</b> (aproximación, no es un estándar validado). Alto: traslado en móvil avanzado, PCR, impresión "Grave/Inestable" o ≥2 alertas. Medio: traslado o derivación a SU, o 1 alerta. Bajo: queda en domicilio sin alertas. Sin datos: sin desenlace ni alertas.</li>
+      <li><b>Alertas</b>: PAS &lt;90 o ≥180, FC &gt;120 o &lt;50, FR &gt;24, SatO2 &lt;92%, GCS &lt;15, AVDI no "Alerta", Cincinnati positivo, HGT &lt;70 o &gt;300, esfuerzo respiratorio anormal, pulso débil, diaforesis. Usa solo el primer set de signos vitales.</li>
+      <li><b>Triage despachado</b>: el color con que el centro regulador despachó el rescate. <b>Triage sugerido</b>: color que Claude asignó a cada caso leyendo solo el motivo de llamada, antes de ver el desenlace. Rojo: PCR, inconsciencia o compromiso de conciencia, disnea grave o desaturación severa, dolor torácico tipo coronario, signos de ACV, convulsión, obstrucción de vía aérea, trauma de alta energía, signos de shock. Amarillo: síncope recuperado, caída en adulto mayor o con TEC, disnea moderada, HTA o hipotensión sintomática, dolor abdominal agudo, decaimiento en adulto mayor. Verde: lesión menor o síntomas leves sin alarma. Es un juicio clínico, revisable caso a caso.</li>
+      <li><b>Concordancia según desenlace</b>: Rojo = Alto, Amarillo = Medio, Verde = Bajo. Sub-triage leve = 1 nivel bajo lo observado; grave = 2 niveles.</li>
+      <li><b>Desenlace</b>: del campo "Traslado"; si está vacío, se lee del texto de "Indicación médica".</li>
+      <li><b>Excluidos</b>: simulacros o pruebas, informes vacíos, y casos sin signos vitales, sin nivel de conciencia (AVDI), sin traslado y sin indicación médica.</li>
+      <li><b>Por médico</b>: médico de turno según el campo "Médico HATZALAH". Se excluyen los rescates con I.C. en el equipo (rescatistas despachados, R1, R2 o autor del informe). "A SU" incluye traslado en móvil y derivación por sus medios.</li>
+      <li><b>Nuevo llamado</b>: mismo paciente (comparando nombres antes de quitarlos) con otro informe dentro de 72 h o 7 días, incluidos informes excluidos del análisis.</li>
+      <li><b>Tiempo en escena</b>: se omiten valores &gt;4 h (probable cierre tardío del informe).</li>
+      <li>Esta página solo contiene resultados agregados: no incluye casos individuales, nombres de pacientes, RUT ni direcciones. Los médicos de turno aparecen solo con sus iniciales. "Paciente recurrente" se calculó antes de quitarlos.</li>
+    </ul>
+  </details>
+</div>
+
+
+</div>
+<script src="d3.min.js?v=202612161858"></script>
+<script src="dash-shim.js?v=202612161858"></script>
+<script src="data.js?v=202612161858"></script>
+<script>
+
+const fmtPct = d3.format('.0%');
+const fmt1 = d3.format('.1f');
+const median = (a) => { const v = a.filter((x) => x != null && !isNaN(x)); return v.length ? d3.median(v) : null; };
+const inc = (rows) => rows.filter((r) => r.incluido === true);
+const TRIAGES = ['Rojo', 'Amarillo', 'Verde', 'Sin triage'];
+
+dash.calc('resumen', {
+  title: 'Resumen', description: 'Totales y porcentajes sobre los casos incluidos.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const v = inc(casos);
+    const ev = v.filter((r) => r.concordancia !== 'Sin datos');
+    const conEdad = v.filter((r) => r.edad != null);
+    return [{
+      n_incluidos: v.length,
+      n_excluidos: casos.length - v.length,
+      pct_65: conEdad.length ? conEdad.filter((r) => r.edad >= 65).length / conEdad.length : null,
+      mediana_edad: median(v.map((r) => r.edad)),
+      med_llegada_r1: median(v.map((r) => r.t_llegada_r1)),
+      med_amb: median(v.map((r) => r.t_llegada_amb)),
+      pct_traslado: v.filter((r) => r.desenlace_grupo === 'Traslado / derivación a SU').length / v.length,
+      pct_conc: ev.filter((r) => r.concordancia === 'Concordante').length / ev.length,
+      pct_sub: ev.filter((r) => r.concordancia.startsWith('Sub')).length / ev.length,
+      pct_sobre: ev.filter((r) => r.concordancia === 'Sobre-triage').length / ev.length,
+      pct_conc_motivo: (() => { const e = v.filter((r) => r.conc_motivo !== 'Sin datos'); return e.filter((r) => r.conc_motivo === 'Concordante').length / e.length; })(),
+      pct_sub_motivo: (() => { const e = v.filter((r) => r.conc_motivo !== 'Sin datos'); return e.filter((r) => r.conc_motivo.startsWith('Sub')).length / e.length; })(),
+      n_rec_casos: v.filter((r) => r.recurrente).length,
+      pct_recurrente: v.filter((r) => r.recurrente).length / v.length,
+      n_pac_rec: new Set(v.filter((r) => r.recurrente && r.paciente_rec).map((r) => r.paciente_rec)).size,
+    }];
+  },
+});
+
+dash.calc('triage_nivel', {
+  title: 'Triage vs gravedad observada', description: 'Casos por triage de despacho y gravedad observada.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const v = inc(casos);
+    return TRIAGES.map((t) => {
+      const s = v.filter((r) => r.triage === t);
+      const o = {triage: t, total: s.length};
+      ['Alto', 'Medio', 'Bajo', 'Sin datos'].forEach((k) => { o[k] = s.filter((r) => r.nivel_real === k).length; });
+      return o;
+    }).filter((o) => o.total > 0);
+  },
+});
+
+dash.calc('concord', {
+  title: 'Concordancia del triage', description: 'Casos evaluables por resultado.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const ev = inc(casos).filter((r) => r.concordancia !== 'Sin datos');
+    return ['Concordante', 'Sobre-triage', 'Sub-triage leve', 'Sub-triage grave'].map((k) => {
+      const n = ev.filter((r) => r.concordancia === k).length;
+      return {concordancia: k, n, pct: n / ev.length};
+    });
+  },
+});
+
+dash.calc('concord_motivo', {
+  title: 'Concordancia según motivo', description: 'Triage de despacho vs triage según motivo de llamada.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const ev = inc(casos).filter((r) => r.conc_motivo !== 'Sin datos');
+    return ['Concordante', 'Sobre-triage', 'Sub-triage leve', 'Sub-triage grave'].map((k) => {
+      const n = ev.filter((r) => r.conc_motivo === k).length;
+      return {concordancia: k, n, pct: n / ev.length};
+    });
+  },
+});
+
+dash.calc('triage_motivo_m', {
+  title: 'Despacho vs triage según motivo', description: 'Casos por triage de despacho y triage según motivo.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const v = inc(casos).filter((r) => r.triage_motivo);
+    return ['Rojo', 'Amarillo', 'Verde'].map((t) => {
+      const s = v.filter((r) => r.triage === t);
+      const o = {triage: t, total: s.length};
+      ['Rojo', 'Amarillo', 'Verde'].forEach((k) => { o[k] = s.filter((r) => r.triage_motivo === k).length; });
+      return o;
+    });
+  },
+});
+
+dash.calc('por_triage', {
+  title: 'Desenlace por triage', description: 'Desenlace y tiempo de llegada por color de triage.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const v = inc(casos);
+    return TRIAGES.map((t) => {
+      const s = v.filter((r) => r.triage === t);
+      const c = (f) => s.filter(f).length;
+      return {
+        triage: t, n: s.length,
+        avanzado: c((r) => r.desenlace === 'Traslado avanzado / crítico'),
+        hatzalah: c((r) => r.desenlace === 'Traslado móvil Hatzalah' || r.desenlace === 'Traslado ambulancia externa'),
+        propios: c((r) => r.desenlace === 'Traslado propios medios' || r.desenlace === 'Derivado a SU (medio no registrado)'),
+        domicilio: c((r) => r.desenlace_grupo === 'Queda en domicilio'),
+        sin_registro: c((r) => r.desenlace_grupo === 'Sin registro' || r.desenlace_grupo === 'PCR'),
+        pct_traslado: s.length ? c((r) => r.desenlace_grupo === 'Traslado / derivación a SU') / s.length : null,
+        med_llegada: median(s.map((r) => r.t_llegada_r1)),
+      };
+    }).filter((o) => o.n > 0);
+  },
+});
+
+dash.calc('recurrentes', {
+  title: 'Pacientes recurrentes', description: 'Pacientes con 2 o más rescates incluidos, con código anónimo.',
+  inputs: ['casos'],
+  fn: (casos) => Array.from(d3.group(inc(casos).filter((r) => r.paciente_rec), (r) => r.paciente_rec), ([paciente, g]) => ({
+    paciente,
+    rescates: g.length,
+    edad: d3.max(g, (r) => r.edad) ?? null,
+    triages: g.map((r) => r.triage).join(', '),
+    tipos: Array.from(new Set(g.map((r) => r.categoria))).join(', '),
+    a_su: g.filter((r) => r.desenlace_grupo === 'Traslado / derivación a SU').length,
+  })).sort((a, b) => b.rescates - a.rescates || a.paciente.localeCompare(b.paciente)),
+});
+
+dash.draw('recurrentes', (el) => {
+  const rows = tableBody(el, 'recurrentes', new Array(6));
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = el.insertRow();
+    ['paciente', 'rescates', 'edad', 'triages', 'tipos', 'a_su'].forEach((k) => {
+      const td = tr.insertCell(); if (['rescates', 'edad', 'a_su'].includes(k)) td.className = 'n';
+      td.textContent = r[k] == null ? '—' : String(r[k]);
+    });
+  });
+});
+
+dash.calc('por_medico', {
+  title: 'Desenlace por médico de turno', description: 'Casos incluidos sin I.C. como rescatista, por médico de turno.',
+  inputs: ['casos'],
+  fn: (casos) => Array.from(d3.group(inc(casos).filter((r) => !r.rescatista_excluido && !['Sin dato', 'Sin llamada al médico', 'Sin médico disponible', 'Otro'].includes(r.medico)), (r) => r.medico), ([medico, g]) => {
+    const p = (f) => g.filter(f).length / g.length;
+    return {
+      medico, n: g.length,
+      pct_su: p((r) => r.desenlace_grupo === 'Traslado / derivación a SU'),
+      pct_dom: p((r) => r.desenlace_grupo === 'Queda en domicilio'),
+      pct_sr: p((r) => r.desenlace_grupo === 'Sin registro' || r.desenlace_grupo === 'PCR'),
+      pct_rojo: p((r) => r.triage === 'Rojo'),
+      pct_alto: p((r) => r.nivel_real === 'Alto'),
+    };
+  }).sort((a, b) => b.pct_su - a.pct_su),
+});
+
+dash.draw('pormedico', (el) => {
+  const rows = tableBody(el, 'por_medico', new Array(7));
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = el.insertRow();
+    tr.insertCell().textContent = r.medico;
+    ['n', 'pct_su', 'pct_dom', 'pct_sr', 'pct_rojo', 'pct_alto'].forEach((k) => {
+      const td = tr.insertCell(); td.className = 'n';
+      td.textContent = k === 'n' ? String(r[k]) : fmtPct(r[k]);
+    });
+  });
+});
+
+dash.calc('shabbat_cmp', {
+  title: 'Shabbat vs resto de la semana', description: 'Comparación de casos llamados durante Shabbat con el resto.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const reales = casos.filter((r) => r.incluido || r.exclusion === 'poca información');
+    const share = (v, k, f) => { const e = v.filter((r) => r[k] !== 'Sin datos'); return e.length ? e.filter((r) => f(r[k])).length / e.length : null; };
+    return [['Shabbat', true], ['Resto de la semana', false]].map(([grupo, sh]) => {
+      const g = reales.filter((r) => r.shabbat === sh), v = g.filter((r) => r.incluido);
+      return {
+        grupo, n: v.length,
+        pct_poca: g.filter((r) => r.exclusion === 'poca información').length / g.length,
+        pct_sr: v.filter((r) => r.desenlace_grupo === 'Sin registro').length / v.length,
+        pct_pa: d3.mean(v, (r) => r.c_pa),
+        pct_su: v.filter((r) => r.desenlace_grupo === 'Traslado / derivación a SU').length / v.length,
+        med_llegada: median(v.map((r) => r.t_llegada_r1)),
+        pct_sub_mot: share(v, 'conc_motivo', (x) => x.startsWith('Sub')),
+        pct_sobre_mot: share(v, 'conc_motivo', (x) => x === 'Sobre-triage'),
+        pct_sub_des: share(v, 'concordancia', (x) => x.startsWith('Sub')),
+        pct_sobre_des: share(v, 'concordancia', (x) => x === 'Sobre-triage'),
+      };
+    });
+  },
+});
+
+dash.draw('shabbatcmp', (el) => {
+  const rows = tableBody(el, 'shabbat_cmp', new Array(11));
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = el.insertRow();
+    tr.insertCell().textContent = r.grupo;
+    ['n', 'pct_poca', 'pct_sr', 'pct_pa', 'pct_su', 'med_llegada', 'pct_sub_mot', 'pct_sobre_mot', 'pct_sub_des', 'pct_sobre_des'].forEach((k) => {
+      const td = tr.insertCell(); td.className = 'n';
+      td.textContent = r[k] == null ? '—' : k === 'n' ? String(r[k]) : k === 'med_llegada' ? fmt1(r[k]) : fmtPct(r[k]);
+    });
+  });
+});
+
+dash.draw('shabbatcasos', (el) => {
+  const rows = tableBody(el, 'casos', new Array(10));
+  if (!rows) return;
+  inc(rows).filter((r) => r.shabbat).sort((a, b) => String(a.llamado).localeCompare(String(b.llamado))).forEach((r) => {
+    const tr = el.insertRow();
+    ['id', 'llamado', 'dia', 'edad', 'triage', 'triage_motivo', 'motivo', 'desenlace', 'concordancia', 'medico'].forEach((k) => {
+      const td = tr.insertCell();
+      const txt = r[k] == null ? '—' : String(r[k]);
+      if (k === 'concordancia') {
+        const sp = document.createElement('span');
+        sp.className = 'hz-res ' + ({'Sobre-triage': 'hz-res-sobre', 'Sub-triage leve': 'hz-res-subleve', 'Sub-triage grave': 'hz-res-subgrave'}[txt] || 'hz-res-ok');
+        sp.textContent = txt; td.append(sp); return;
+      }
+      td.textContent = txt;
+      if (k === 'edad') td.className = 'n';
+      if ((k === 'triage' || k === 'triage_motivo') && ['Rojo', 'Amarillo', 'Verde'].includes(txt)) td.className = `hz-tri hz-tri-${txt}`;
+    });
+  });
+});
+
+dash.calc('sub_categoria', {
+  title: 'Sub-triage por tipo de caso', description: '% de casos con triage despachado menor al sugerido, por tipo de caso.',
+  inputs: ['casos'],
+  fn: (casos) => Array.from(d3.group(inc(casos).filter((r) => r.conc_motivo !== 'Sin datos'), (r) => r.categoria), ([categoria, g]) => ({
+    categoria, n: g.length, pct_sub: g.filter((r) => r.conc_motivo.startsWith('Sub')).length / g.length,
+  })).filter((o) => o.n >= 3).sort((a, b) => b.pct_sub - a.pct_sub),
+});
+
+dash.calc('llegada_franja', {
+  title: 'Llegada R1 por franja', description: 'Mediana de minutos llamado → llegada R1 por franja horaria.',
+  inputs: ['casos'],
+  fn: (casos) => ['Madrugada 00–07', 'Día 08–19', 'Noche 20–23'].map((franja) => {
+    const x = inc(casos).filter((r) => r.franja === franja).map((r) => r.t_llegada_r1).filter((t) => t != null);
+    return {franja, n: x.length, mediana: x.length ? d3.median(x) : null};
+  }),
+});
+
+dash.calc('ambulancia', {
+  title: 'Coordinación con la ambulancia', description: 'Espera de R1 en escena y tiempo total hasta la ambulancia, por triage y por tipo de traslado.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const v = inc(casos).filter((r) => r.t_espera_amb != null);
+    const row = (grupo, g) => ({grupo, n: g.length, espera: g.length ? d3.median(g, (r) => r.t_espera_amb) : null, total: g.length ? d3.median(g, (r) => r.t_llegada_amb) : null});
+    return [
+      row('Todos', v),
+      ...['Rojo', 'Amarillo', 'Verde'].map((t) => row('Triage ' + t.toLowerCase(), v.filter((r) => r.triage === t))),
+      row('Traslado avanzado / crítico', v.filter((r) => r.desenlace === 'Traslado avanzado / crítico')),
+      row('Traslado en móvil Hatzalah', v.filter((r) => r.desenlace === 'Traslado móvil Hatzalah')),
+      row('Traslado en ambulancia externa', v.filter((r) => r.desenlace === 'Traslado ambulancia externa')),
+    ].filter((o) => o.n > 0);
+  },
+});
+
+dash.calc('rellamadas_res', {
+  title: 'Nuevos llamados del mismo paciente', description: 'Casos seguidos de otro llamado del mismo paciente.',
+  inputs: ['casos'],
+  fn: (casos) => [{n72: inc(casos).filter((r) => r.rellamada_72h).length, n7d: inc(casos).filter((r) => r.rellamada_7d).length}],
+});
+
+dash.draw('rell', (el) => {
+  const s = dash.data('rellamadas_res');
+  el.textContent = s.status === 'ok' && s.data && s.data[0] ? String(s.data[0][el.dataset.field]) : '—';
+});
+
+dash.draw('ambulancia', (el) => {
+  const rows = tableBody(el, 'ambulancia', new Array(4));
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = el.insertRow();
+    tr.insertCell().textContent = r.grupo;
+    ['n', 'espera', 'total'].forEach((k) => {
+      const td = tr.insertCell(); td.className = 'n';
+      td.textContent = r[k] == null ? '—' : k === 'n' ? String(r[k]) : fmt1(r[k]);
+    });
+  });
+});
+
+dash.draw('rellamadas', (el) => {
+  const rows = tableBody(el, 'casos', new Array(6));
+  if (!rows) return;
+  inc(rows).filter((r) => r.rellamada_7d).sort((a, b) => a.horas_a_rellamada - b.horas_a_rellamada).forEach((r) => {
+    const tr = el.insertRow();
+    ['id', 'llamado', 'paciente_rec', 'motivo', 'desenlace', 'horas_a_rellamada'].forEach((k) => {
+      const td = tr.insertCell();
+      td.textContent = r[k] == null ? '—' : k === 'horas_a_rellamada' ? fmt1(r[k]) : String(r[k]);
+      if (k === 'horas_a_rellamada') td.className = 'n';
+    });
+  });
+});
+
+dash.calc('tramos', {
+  title: 'Tiempos por tramo', description: 'Mediana y percentil 90 de cada tramo, por triage despachado.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const v = inc(casos);
+    const T = [
+      ['QTR1 → QTR2 · llamado → salida', (r) => r.t_salida],
+      ['QTR1 → QTR3 · llamado → llegada R1', (r) => r.t_llegada_r1],
+      ['QTR1 → QTR4 · llamado → ambulancia', (r) => r.t_llegada_amb],
+      ['QTR2 → QTR3 · salida → llegada R1', (r) => (r.t_llegada_r1 != null && r.t_salida != null && r.t_llegada_r1 >= r.t_salida) ? r.t_llegada_r1 - r.t_salida : null],
+      ['QTR2 → QTR4 · salida → ambulancia', (r) => (r.t_llegada_amb != null && r.t_salida != null && r.t_llegada_amb >= r.t_salida) ? r.t_llegada_amb - r.t_salida : null],
+    ];
+    const st = (rows, f) => { const x = rows.map(f).filter((t) => t != null).sort(d3.ascending); return x.length ? {med: d3.median(x), p90: d3.quantile(x, 0.9)} : null; };
+    return T.map(([tramo, f]) => {
+      const o = {tramo, n: v.map(f).filter((t) => t != null).length, Todos: st(v, f)};
+      ['Rojo', 'Amarillo', 'Verde'].forEach((t) => { o[t] = st(v.filter((r) => r.triage === t), f); });
+      return o;
+    });
+  },
+});
+
+dash.draw('tramos', (el) => {
+  const rows = tableBody(el, 'tramos', new Array(6));
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = el.insertRow();
+    tr.insertCell().textContent = r.tramo;
+    ['Todos', 'Rojo', 'Amarillo', 'Verde'].forEach((k) => {
+      const td = tr.insertCell(); td.className = 'n';
+      td.textContent = r[k] ? `${fmt1(r[k].med)} (${fmt1(r[k].p90)})` : '—';
+    });
+    const td = tr.insertCell(); td.className = 'n'; td.textContent = String(r.n);
+  });
+});
+
+const countBy = (rows, key) => Array.from(d3.rollup(rows, (g) => g.length, (r) => r[key]), ([k, n]) => ({[key]: k, n})).sort((a, b) => b.n - a.n);
+
+dash.calc('categorias', {title: 'Tipo de caso', description: 'Casos incluidos por grupo de motivo.', inputs: ['casos'], fn: (casos) => countBy(inc(casos), 'categoria')});
+dash.calc('edades', {title: 'Grupos de edad', description: 'Casos incluidos por grupo de edad.', inputs: ['casos'], fn: (casos) => ['<18', '18–64', '65–79', '80+', 'Sin dato'].map((g) => ({grupo_edad: g, n: inc(casos).filter((r) => r.grupo_edad === g).length})).filter((o) => o.n > 0)});
+dash.calc('sexos', {title: 'Sexo', description: 'Casos incluidos por sexo.', inputs: ['casos'], fn: (casos) => countBy(inc(casos), 'sexo')});
+dash.calc('exclusiones', {title: 'Informes excluidos', description: 'Informes excluidos por motivo.', inputs: ['casos'], fn: (casos) => countBy(casos.filter((r) => !r.incluido), 'exclusion')});
+dash.calc('dias', {title: 'Llamados por día', description: 'Casos incluidos por día de la semana.', inputs: ['casos'], fn: (casos) => ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((dia) => ({dia, n: inc(casos).filter((r) => r.dia === dia).length}))});
+dash.calc('horas', {title: 'Llamados por hora', description: 'Casos incluidos por hora del llamado.', inputs: ['casos'], fn: (casos) => d3.range(24).map((h) => ({hora: h, n: inc(casos).filter((r) => r.hora === h).length}))});
+
+dash.calc('completitud', {
+  title: 'Completitud del registro', description: '% de casos incluidos con cada campo lleno.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const v = inc(casos);
+    const campos = [['c_triage', 'Triage'], ['c_edad', 'Edad'], ['c_llegada', 'Hora llegada R1'], ['c_salida', 'Hora salida'], ['c_monitor', 'Quién llevó monitor'], ['c_pa', 'Presión arterial'], ['c_sat', 'Saturación'], ['c_fc', 'Frec. cardiaca'], ['c_hgt', 'HGT'], ['c_fr', 'Frec. respiratoria'], ['c_indicacion', 'Indicación médica'], ['c_tipo', 'Tipo emergencia'], ['c_traslado', 'Campo Traslado'], ['c_gcs', 'GCS completo']];
+    return campos.map(([k, campo]) => ({campo, pct: d3.sum(v, (r) => r[k]) / v.length})).sort((a, b) => b.pct - a.pct);
+  },
+});
+
+dash.calc('operativo', {
+  title: 'Indicadores operativos', description: 'Medianas de tiempo y otros indicadores sobre casos incluidos.',
+  inputs: ['casos'],
+  fn: (casos) => {
+    const v = inc(casos);
+    const nn = (k) => v.filter((r) => r[k] != null).length;
+    const amb = v.filter((r) => r.amb_antes_r1 != null);
+    return [
+      {indicador: 'Tiempo en escena (mediana, min)', valor: median(v.map((r) => r.t_escena)), n: nn('t_escena'), tipo: 'min'},
+      {indicador: 'Ambulancia llegó antes que R1', valor: amb.length ? amb.filter((r) => r.amb_antes_r1).length / amb.length : null, n: amb.length, tipo: 'pct'},
+      {indicador: 'Informes con cierre >4 h después de llegar', valor: v.filter((r) => r.escena_cierre_tardio).length, n: v.length, tipo: 'n'},
+    ];
+  },
+});
+
+const FMT = {pct_conc_motivo: fmtPct, pct_sub_motivo: fmtPct, n_rec_casos: String, n_pac_rec: String, pct_recurrente: fmtPct, n_incluidos: String, n_excluidos: String, pct_65: fmtPct, mediana_edad: d3.format('.0f'), med_llegada_r1: fmt1, med_amb: fmt1, pct_traslado: fmtPct, pct_conc: fmtPct, pct_sub: fmtPct, pct_sobre: fmtPct};
+const unskel = (el, st) => { if (st !== 'loading') el.classList.remove('dash-skeleton'); };
+
+dash.draw('kpi', (el) => {
+  const s = dash.data('resumen');
+  unskel(el, s.status);
+  const f = el.dataset.field;
+  if (s.status !== 'ok' || !s.data || !s.data[0] || s.data[0][f] == null) { el.textContent = s.status === 'error' ? 'error' : '—'; return; }
+  el.textContent = (FMT[f] || String)(s.data[0][f]);
+});
+
+const COL = {Rojo: 'var(--color-bad)', Amarillo: 'var(--color-warn)', Verde: 'var(--color-ok)', Concordante: 'var(--cds-chart-muted)', 'Sobre-triage': '#3b82f6', 'Sub-triage leve': '#8b5cf6', 'Sub-triage grave': '#5b21b6'};
+
+dash.draw('bars', (el) => {
+  const id = el.dataset.source, lab = el.dataset.label, val = el.dataset.value, cnt = el.dataset.count, pct = el.dataset.pct === '1';
+  const s = dash.data(id);
+  el.replaceChildren();
+  if (s.status === 'error') { const p = document.createElement('p'); p.className = 'hz-err'; p.textContent = 'No se pudo cargar.'; el.append(p); return; }
+  if (s.status !== 'ok' || !Array.isArray(s.data)) { el.textContent = '—'; return; }
+  const max = d3.max(s.data, (r) => r[val]) || 1;
+  s.data.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'hz-row';
+    const l = document.createElement('span'); l.textContent = r[lab];
+    const tr = document.createElement('div'); tr.className = 'hz-track';
+    const fi = document.createElement('div'); fi.className = 'hz-fill';
+    fi.style.width = (100 * r[val] / max) + '%';
+    fi.style.background = COL[r[lab]] || dash.colors[0];
+    tr.append(fi);
+    const v = document.createElement('span'); v.className = 'hz-val';
+    const num = document.createElement('span');
+    num.dataset.source = id; num.dataset.field = val; num.dataset.row = String(i);
+    num.textContent = r[val] == null ? '—' : pct ? fmtPct(r[val]) : el.dataset.fmt === 'min' ? fmt1(r[val]) : String(r[val]);
+    v.append(num);
+    if (cnt) { const c = document.createElement('span'); c.style.color = 'var(--color-fg-muted)'; c.dataset.source = id; c.dataset.field = cnt; c.dataset.row = String(i); c.textContent = String(r[cnt]); v.append(' (', c, ')'); }
+    row.append(l, tr, v); el.append(row);
+  });
+});
+
+function tableBody(el, id, cols) {
+  const s = dash.data(id);
+  el.replaceChildren();
+  if (s.status === 'error') { const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length; td.className = 'hz-err'; td.textContent = 'No se pudo cargar.'; return null; }
+  if (s.status !== 'ok' || !Array.isArray(s.data)) return null;
+  return s.data;
+}
+
+dash.draw('matriz', (el) => {
+  const rows = tableBody(el, 'triage_nivel', [1, 2, 3, 4, 5, 6]);
+  if (!rows) return;
+  const exp = {Rojo: 'Alto', Amarillo: 'Medio', Verde: 'Bajo'};
+  const max = d3.max(rows, (r) => Math.max(r.Alto, r.Medio, r.Bajo)) || 1;
+  rows.forEach((r) => {
+    const tr = el.insertRow();
+    const th = tr.insertCell(); th.textContent = r.triage;
+    th.style.borderLeft = '4px solid ' + (COL[r.triage] || 'var(--cds-chart-muted)');
+    ['Alto', 'Medio', 'Bajo', 'Sin datos', 'total'].forEach((k) => {
+      const td = tr.insertCell(); td.className = 'n';
+      if (['Alto', 'Medio', 'Bajo'].includes(k)) {
+        const sp = document.createElement('span'); sp.className = 'hz-cell'; sp.textContent = String(r[k]);
+        const a = 0.08 + 0.5 * (r[k] / max);
+        sp.style.background = `color-mix(in srgb, ${exp[r.triage] === k ? 'var(--color-ok)' : 'var(--color-warn)'} ${Math.round(a * 100)}%, transparent)`;
+        if (exp[r.triage] === k) sp.style.fontWeight = '600';
+        td.append(sp);
+      } else td.textContent = String(r[k]);
+    });
+  });
+});
+
+dash.draw('matrizmotivo', (el) => {
+  const rows = tableBody(el, 'triage_motivo_m', new Array(5));
+  if (!rows) return;
+  const max = d3.max(rows, (r) => Math.max(r.Rojo, r.Amarillo, r.Verde)) || 1;
+  rows.forEach((r) => {
+    const tr = el.insertRow();
+    const th = tr.insertCell(); th.textContent = r.triage; th.style.borderLeft = '4px solid ' + COL[r.triage];
+    ['Rojo', 'Amarillo', 'Verde', 'total'].forEach((k) => {
+      const td = tr.insertCell(); td.className = 'n';
+      if (k === 'total') { td.textContent = String(r[k]); return; }
+      const sp = document.createElement('span'); sp.className = 'hz-cell'; sp.textContent = String(r[k]);
+      const a = 0.08 + 0.5 * (r[k] / max);
+      sp.style.background = `color-mix(in srgb, ${r.triage === k ? 'var(--color-ok)' : 'var(--color-warn)'} ${Math.round(a * 100)}%, transparent)`;
+      if (r.triage === k) sp.style.fontWeight = '600';
+      td.append(sp);
+    });
+  });
+});
+
+dash.draw('portriage', (el) => {
+  const rows = tableBody(el, 'por_triage', new Array(9));
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = el.insertRow();
+    const th = tr.insertCell(); th.textContent = r.triage;
+    th.style.borderLeft = '4px solid ' + (COL[r.triage] || 'var(--cds-chart-muted)');
+    ['n', 'avanzado', 'hatzalah', 'propios', 'domicilio', 'sin_registro', 'pct_traslado', 'med_llegada'].forEach((k) => {
+      const td = tr.insertCell(); td.className = 'n';
+      const v = r[k];
+      td.textContent = v == null ? '—' : k === 'pct_traslado' ? fmtPct(v) : k === 'med_llegada' ? fmt1(v) : String(v);
+    });
+  });
+});
+
+dash.draw('operativo', (el) => {
+  const rows = tableBody(el, 'operativo', [1, 2, 3]);
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = el.insertRow();
+    tr.insertCell().textContent = r.indicador;
+    const a = tr.insertCell(); a.className = 'n';
+    a.textContent = r.valor == null ? '—' : r.tipo === 'pct' ? fmtPct(r.valor) : r.tipo === 'min' ? fmt1(r.valor) : String(r.valor);
+    const b = tr.insertCell(); b.className = 'n'; b.textContent = String(r.n);
+  });
+});
+
+dash.draw('discord', (el) => {
+  const rows = tableBody(el, 'casos', new Array(10));
+  if (!rows) return;
+  const ord = {'Sub-triage grave': 0, 'Sub-triage leve': 1, 'Sobre-triage': 2};
+  const rank = (r) => Math.min(ord[r.conc_motivo] ?? 9, ord[r.concordancia] ?? 9);
+  inc(rows).filter((r) => r.concordancia in ord || r.conc_motivo in ord)
+    .sort((a, b) => rank(a) - rank(b) || String(a.fecha).localeCompare(String(b.fecha)))
+    .forEach((r) => {
+      const tr = el.insertRow();
+      ['id', 'fecha', 'edad', 'triage', 'triage_motivo', 'nivel_real', 'concordancia', 'motivo', 'alertas', 'desenlace'].forEach((k) => {
+        const td = tr.insertCell(); if (k === 'edad') td.className = 'n';
+        const txt = r[k] == null ? '—' : String(r[k]);
+        if (k === 'triage' || k === 'triage_motivo') {
+          td.textContent = txt;
+          td.className = ['Rojo', 'Amarillo', 'Verde'].includes(txt) ? `hz-tri hz-tri-${txt}` : '';
+        } else if (k === 'concordancia' || k === 'conc_motivo') {
+          const sp = document.createElement('span');
+          sp.className = 'hz-res ' + ({'Sobre-triage': 'hz-res-sobre', 'Sub-triage leve': 'hz-res-subleve', 'Sub-triage grave': 'hz-res-subgrave'}[txt] || 'hz-res-ok');
+          sp.textContent = txt;
+          td.append(sp);
+        } else td.textContent = txt;
+      });
+    });
+});
+
+dash.draw('horas', {
+  mount: (el) => { el.style.setProperty('--hz-c', dash.colors[0]); return {}; },
+  update: (el) => {
+    const s = dash.data('horas');
+    el.replaceChildren();
+    if (s.status === 'error') { const p = document.createElement('p'); p.className = 'hz-err'; p.textContent = 'No se pudo cargar.'; el.append(p); return; }
+    if (s.status !== 'ok' || !Array.isArray(s.data)) { el.textContent = '—'; return; }
+    const max = d3.max(s.data, (r) => r.n) || 1;
+    const tip = document.createElement('div'); tip.className = 'hz-tip'; tip.hidden = true;
+    s.data.forEach((r, i) => {
+      const col = document.createElement('div'); col.className = 'hz-hcol';
+      const bar = document.createElement('div'); bar.className = 'hz-hbar';
+      bar.style.height = `calc((100% - 14px) * ${r.n / max})`;
+      bar.dataset.source = 'horas'; bar.dataset.field = 'n'; bar.dataset.row = String(i);
+      const lab = document.createElement('div'); lab.className = 'hz-hlab'; lab.textContent = i % 3 === 0 ? String(r.hora) : '';
+      col.append(bar, lab);
+      col.addEventListener('pointerenter', () => {
+        tip.textContent = `${String(r.hora).padStart(2, '0')}:00–${String(r.hora).padStart(2, '0')}:59 · ${r.n} llamados`;
+        tip.hidden = false;
+        const x = col.offsetLeft + col.offsetWidth / 2;
+        tip.style.left = Math.max(0, Math.min(el.clientWidth - tip.offsetWidth, x - tip.offsetWidth / 2)) + 'px';
+        tip.style.top = '-6px';
+      });
+      col.addEventListener('pointerleave', () => { tip.hidden = true; });
+      el.append(col);
+    });
+    el.append(tip);
+  },
+});
+const hzOpened = [];
+window.addEventListener('beforeprint', () => { document.querySelectorAll('details.hz-coll').forEach((d) => { if (!d.open) { d.open = true; hzOpened.push(d); } }); });
+window.addEventListener('afterprint', () => { hzOpened.splice(0).forEach((d) => { d.open = false; }); });
+
+</script>
+<script src="mapa.js?v=202612161858"></script>
+<script>
+(function () {
+  const estado = {vista: 'todos', anio: ''};
+  const fmt = (s) => s.split('-').reverse().join('/');
+  const key = () => estado.vista === 'app' ? 'app' : 'todos' + (estado.anio ? '-' + estado.anio : '');
+  window.hzVista = () => window.HZ_DATA.views[key()];
+  const sel = document.getElementById('anio');
+  window.HZ_DATA.anios.forEach((y) => sel.append(new Option(String(y), String(y))));
+  function pintar() {
+    const v = window.hzVista();
+    document.getElementById('hz-desc').textContent = v.meta.titulo;
+    document.getElementById('hz-rango').textContent = `${fmt(v.meta.desde)} a ${fmt(v.meta.hasta)} · ${v.meta.informes} informes`;
+    sel.hidden = estado.vista !== 'todos';
+    dash._run();
+  }
+  document.getElementById('vista').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#vista button').forEach((x) => x.classList.toggle('on', x === b));
+    estado.vista = b.dataset.v; pintar();
+  });
+  sel.addEventListener('change', () => { estado.anio = sel.value; pintar(); });
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('vista') === 'app') { estado.vista = 'app'; document.querySelectorAll('#vista button').forEach((x) => x.classList.toggle('on', x.dataset.v === 'app')); }
+  if (window.HZ_DATA.anios.map(String).includes(qs.get('anio'))) { estado.anio = qs.get('anio'); sel.value = estado.anio; }
+  dash._init(window.HZ_DATA);
+  pintar();
+})();
+</script>
+</body>
+</html>
