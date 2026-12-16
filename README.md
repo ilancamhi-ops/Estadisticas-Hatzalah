@@ -46,6 +46,6 @@ Archivos de la carpeta de trabajo (nunca al repo): `medicos_alias.json` (texto a
 **Revisión de privacidad:** `make_public.py` corre `verificar_publico.py`, que se detiene si `data.js` trae campos de casos, RUT, emails, teléfonos o médicos con nombre, e informa los grupos del mapa con menos de 3 casos.
 
 **Triage sugerido:** se asignó caso a caso leyendo el motivo de llamada (`scripts/triage_motivo.py`).
-Para el formulario anterior está en `scripts/triage2024.txt` (una letra por fila). La primera vez que se corre `build_all.py` se convierte a `scripts/triage2024.json` (por n.º de rescate); subir ese archivo al repo y desde ahí se usa ese. Los casos nuevos quedan como "Sin datos" hasta agregarlos.
+Para el formulario anterior está en `scripts/triage2024.json` (n.º de rescate → R/A/V). Los casos nuevos quedan como "Sin datos" hasta agregarlos.
 
 **Importante:** el triage sugerido lo asignó Claude leyendo el motivo y todavía no está validado por médicos. Para validarlo: `python3 REPO/scripts/validacion_triage.py muestra 100` (crea un Excel por revisor), y cuando estén completos `python3 REPO/scripts/validacion_triage.py kappa`.
