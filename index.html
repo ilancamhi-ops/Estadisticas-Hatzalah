@@ -118,7 +118,7 @@ body{line-height:1.55;-webkit-font-smoothing:antialiased;background:#eef1f6}
     <div class="hz-card" id="kpi-traslado" data-embeddable><h3>Traslado o derivación a SU</h3><p class="hz-sub">Sobre casos analizados</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="pct_traslado" data-row="0">—</span></div>
     <div class="hz-card" id="kpi-llegada" data-embeddable><h3>Llamado → llegada R1</h3><p class="hz-sub">Mediana, minutos (QTR1→QTR3)</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="med_llegada_r1" data-row="0">—</span></div>
     <div class="hz-card" id="kpi-amb" data-embeddable><h3>Llamado → llegada ambulancia</h3><p class="hz-sub">Mediana, minutos (QTR1→QTR4)</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="med_amb" data-row="0">—</span></div>
-    <div class="hz-card" id="kpi-edad" data-embeddable><h3>Pacientes ≥65 años</h3><p class="hz-sub">Mediana de edad: <span data-draw="kpi" data-source="resumen" data-field="mediana_edad" data-row="0">—</span> años</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="pct_65" data-row="0">—</span></div>
+    <div class="hz-card" id="kpi-edad" data-embeddable><h3>Pacientes ≥65 años</h3><p class="hz-sub"><span data-draw="kpi" data-source="resumen" data-field="n_pacientes" data-row="0">—</span> pacientes únicos · mediana de edad: <span data-draw="kpi" data-source="resumen" data-field="mediana_edad" data-row="0">—</span> años</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="pct_65" data-row="0">—</span></div>
     <div class="hz-card" id="kpi-recurrentes" data-embeddable><h3>Rescates de pacientes recurrentes</h3><p class="hz-sub"><span data-draw="kpi" data-source="resumen" data-field="n_rec_casos" data-row="0">—</span> rescates de <span data-draw="kpi" data-source="resumen" data-field="n_pac_rec" data-row="0">—</span> pacientes con ≥2 rescates</p><span class="hz-big dash-skeleton" data-draw="kpi" data-source="resumen" data-field="pct_recurrente" data-row="0">—</span></div>
   </div>
 
@@ -251,7 +251,7 @@ body{line-height:1.55;-webkit-font-smoothing:antialiased;background:#eef1f6}
     </div>
     <div class="hz-card" id="edades-card" data-embeddable>
     <h3>Edad</h3>
-    <p class="hz-sub">N.º de pacientes por grupo</p>
+    <p class="hz-sub">Pacientes únicos por grupo: quien tuvo varios rescates cuenta una vez</p>
     <div class="hz-bars" data-draw="bars" data-source="edades" data-label="grupo_edad" data-value="n"></div>
     <h3 style="margin-top:var(--cds-gap-md)">Sexo</h3>
     <div class="hz-bars" data-draw="bars" data-source="sexos" data-label="sexo" data-value="n"></div>
@@ -291,14 +291,17 @@ body{line-height:1.55;-webkit-font-smoothing:antialiased;background:#eef1f6}
     <ul>
       <li><b>Vistas</b>: "Todos" junta el formulario anterior (dic 2023 – sep 2026) y la app (desde sep 2026); se puede filtrar por año. "Solo casos APP" muestra solo los informes de la app.</li>
       <li><b>Traslado avanzado / crítico</b>: traslado en ambulancia (Hatzalah o externa) con al menos un signo crítico: PAS &lt;90, SatO2 &lt;90 %, FR &gt;30, FC &gt;130 o &lt;40, GCS &lt;13, responde solo al dolor o inconsciente, Cincinnati positivo, o impresión grave/inestable. También el móvil avanzado registrado en la app.</li>
+      <li><b>Fechas del formulario anterior</b>: un año imposible se corrige con el n.º de rescate; una fecha posterior al envío del informe se cambia al día del envío si la hora del llamado es anterior; un mes que no calza con el n.º de rescate (y fecha &gt;30 días antes del envío) se corrige con ese mes.</li>
       <li><b>Horas del formulario anterior</b>: se anotaban a mano y redondeadas, por eso QTR1→QTR2 suele aparecer como 0–1 min. Una llegada a los 0 minutos no se usa en los tiempos; los errores de AM/PM (+12 h) se corrigen; los tiempos imposibles (&gt;2 h) quedan sin dato.</li>
-      <li><b>Pacientes recurrentes</b>: mismo nombre en dos o más informes de todo el período (sin contar "NN").</li>
+      <li><b>Pacientes recurrentes</b>: mismo paciente (RUT válido o, si no hay, nombre de al menos dos palabras, sin tildes y uniendo variantes como un nombre corto y el mismo nombre completo) en dos o más informes de todo el período (sin contar "NN").</li>
+      <li><b>Edad y sexo</b>: se cuentan pacientes únicos, no rescates: quien tuvo varios rescates en el período cuenta una vez, con la edad de su primer rescate.</li>
+      <li><b>Informes duplicados</b>: el mismo rescate informado dos veces (mismo paciente, mismo día, llamado con ≤30 min de diferencia) se cuenta una vez; se conserva el informe más completo.</li>
       <li><b>Gravedad según desenlace</b> (aproximación, no es un estándar validado). Alto: traslado en móvil avanzado, PCR, impresión "Grave/Inestable" o ≥2 alertas. Medio: traslado o derivación a SU, o 1 alerta. Bajo: queda en domicilio sin alertas. Sin datos: sin desenlace ni alertas.</li>
       <li><b>Alertas</b>: PAS &lt;90 o ≥180, FC &gt;120 o &lt;50, FR &gt;24, SatO2 &lt;92%, GCS &lt;15, AVDI no "Alerta", Cincinnati positivo, HGT &lt;70 o &gt;300, esfuerzo respiratorio anormal, pulso débil, diaforesis. Usa solo el primer set de signos vitales.</li>
       <li><b>Triage despachado</b>: el color con que el centro regulador despachó el rescate. <b>Triage sugerido</b>: color que Claude asignó a cada caso leyendo solo el motivo de llamada, antes de ver el desenlace. Rojo: PCR, inconsciencia o compromiso de conciencia, disnea grave o desaturación severa, dolor torácico tipo coronario, signos de ACV, convulsión, obstrucción de vía aérea, trauma de alta energía, signos de shock. Amarillo: síncope recuperado, caída en adulto mayor o con TEC, disnea moderada, HTA o hipotensión sintomática, dolor abdominal agudo, decaimiento en adulto mayor. Verde: lesión menor o síntomas leves sin alarma. Es un juicio clínico, revisable caso a caso.</li>
       <li><b>Concordancia según desenlace</b>: Rojo = Alto, Amarillo = Medio, Verde = Bajo. Sub-triage leve = 1 nivel bajo lo observado; grave = 2 niveles.</li>
       <li><b>Desenlace</b>: del campo "Traslado"; si está vacío, se lee del texto de "Indicación médica".</li>
-      <li><b>Excluidos</b>: simulacros o pruebas, informes vacíos, y casos sin signos vitales, sin nivel de conciencia (AVDI), sin traslado y sin indicación médica.</li>
+      <li><b>Excluidos</b>: simulacros o pruebas, informes vacíos, informes duplicados, y casos sin signos vitales, sin nivel de conciencia (AVDI), sin traslado y sin indicación médica.</li>
       <li><b>Médico de turno</b>: casos en que se consultó al médico de turno (campo "Médico HATZALAH"), todos juntos. "A SU" incluye traslado en móvil y derivación por sus medios.</li>
       <li><b>Nuevo llamado</b>: mismo paciente (comparando RUT, o el nombre si no hay RUT, antes de quitarlos) con otro informe dentro de 72 h o 7 días, incluidos informes excluidos del análisis.</li>
       <li><b>Tiempo en escena</b>: se omiten valores &gt;4 h (probable cierre tardío del informe).</li>
@@ -309,15 +312,17 @@ body{line-height:1.55;-webkit-font-smoothing:antialiased;background:#eef1f6}
 
 
 </div>
-<script src="d3.min.js?v=202612161955"></script>
-<script src="dash-shim.js?v=202612161955"></script>
-<script src="data.js?v=202612161955"></script>
+<script src="d3.min.js?v=202612180200"></script>
+<script src="dash-shim.js?v=202612180200"></script>
+<script src="data.js?v=202612180200"></script>
 <script>
 
 const fmtPct = d3.format('.0%');
 const fmt1 = d3.format('.1f');
 const median = (a) => { const v = a.filter((x) => x != null && !isNaN(x)); return v.length ? d3.median(v) : null; };
 const inc = (rows) => rows.filter((r) => r.incluido === true);
+// Pacientes únicos: el mismo paciente con varios rescates se cuenta una vez (su primer rescate del período)
+const unicos = (rows) => Array.from(d3.group(rows.slice().sort((a, b) => d3.ascending(a.llamado || a.fecha, b.llamado || b.fecha)), (r) => r.pac || r.id), ([, g]) => g[0]);
 const TRIAGES = ['Rojo', 'Amarillo', 'Verde', 'Sin triage'];
 
 dash.calc('resumen', {
@@ -326,12 +331,14 @@ dash.calc('resumen', {
   fn: (casos) => {
     const v = inc(casos);
     const ev = v.filter((r) => r.concordancia !== 'Sin datos');
-    const conEdad = v.filter((r) => r.edad != null);
+    const pac = unicos(v);
+    const conEdad = pac.filter((r) => r.edad != null);
     return [{
       n_incluidos: v.length,
       n_excluidos: casos.length - v.length,
       pct_65: conEdad.length ? conEdad.filter((r) => r.edad >= 65).length / conEdad.length : null,
-      mediana_edad: median(v.map((r) => r.edad)),
+      mediana_edad: median(pac.map((r) => r.edad)),
+      n_pacientes: pac.length,
       med_llegada_r1: median(v.map((r) => r.t_llegada_r1)),
       med_amb: median(v.map((r) => r.t_llegada_amb)),
       pct_traslado: v.filter((r) => r.desenlace_grupo === 'Traslado / derivación a SU').length / v.length,
@@ -641,8 +648,8 @@ dash.draw('tramos', (el) => {
 const countBy = (rows, key) => Array.from(d3.rollup(rows, (g) => g.length, (r) => r[key]), ([k, n]) => ({[key]: k, n})).sort((a, b) => b.n - a.n);
 
 dash.calc('categorias', {title: 'Tipo de caso', description: 'Casos incluidos por grupo de motivo.', inputs: ['casos'], fn: (casos) => countBy(inc(casos), 'categoria')});
-dash.calc('edades', {title: 'Grupos de edad', description: 'Casos incluidos por grupo de edad.', inputs: ['casos'], fn: (casos) => ['<18', '18–64', '65–79', '80+', 'Sin dato'].map((g) => ({grupo_edad: g, n: inc(casos).filter((r) => r.grupo_edad === g).length})).filter((o) => o.n > 0)});
-dash.calc('sexos', {title: 'Sexo', description: 'Casos incluidos por sexo.', inputs: ['casos'], fn: (casos) => countBy(inc(casos), 'sexo')});
+dash.calc('edades', {title: 'Grupos de edad', description: 'Pacientes únicos por grupo de edad (cada paciente cuenta una vez).', inputs: ['casos'], fn: (casos) => ['<18', '18–64', '65–79', '80+', 'Sin dato'].map((g) => ({grupo_edad: g, n: unicos(inc(casos)).filter((r) => r.grupo_edad === g).length})).filter((o) => o.n > 0)});
+dash.calc('sexos', {title: 'Sexo', description: 'Pacientes únicos por sexo (cada paciente cuenta una vez).', inputs: ['casos'], fn: (casos) => countBy(unicos(inc(casos)), 'sexo')});
 dash.calc('exclusiones', {title: 'Informes excluidos', description: 'Informes excluidos por motivo.', inputs: ['casos'], fn: (casos) => countBy(casos.filter((r) => !r.incluido), 'exclusion')});
 dash.calc('dias', {title: 'Llamados por día', description: 'Casos incluidos por día de la semana.', inputs: ['casos'], fn: (casos) => ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((dia) => ({dia, n: inc(casos).filter((r) => r.dia === dia).length}))});
 dash.calc('horas', {title: 'Llamados por hora', description: 'Casos incluidos por hora del llamado.', inputs: ['casos'], fn: (casos) => d3.range(24).map((h) => ({hora: h, n: inc(casos).filter((r) => r.hora === h).length}))});
@@ -672,7 +679,7 @@ dash.calc('operativo', {
   },
 });
 
-const FMT = {pct_conc_motivo: fmtPct, pct_sub_motivo: fmtPct, n_rec_casos: String, n_pac_rec: String, pct_recurrente: fmtPct, n_incluidos: String, n_excluidos: String, pct_65: fmtPct, mediana_edad: d3.format('.0f'), med_llegada_r1: fmt1, med_amb: fmt1, pct_traslado: fmtPct, pct_conc: fmtPct, pct_sub: fmtPct, pct_sobre: fmtPct};
+const FMT = {pct_conc_motivo: fmtPct, pct_sub_motivo: fmtPct, n_rec_casos: String, n_pac_rec: String, pct_recurrente: fmtPct, n_incluidos: String, n_pacientes: String, n_excluidos: String, pct_65: fmtPct, mediana_edad: d3.format('.0f'), med_llegada_r1: fmt1, med_amb: fmt1, pct_traslado: fmtPct, pct_conc: fmtPct, pct_sub: fmtPct, pct_sobre: fmtPct};
 const unskel = (el, st) => { if (st !== 'loading') el.classList.remove('dash-skeleton'); };
 
 dash.draw('kpi', (el) => {
@@ -845,7 +852,7 @@ window.addEventListener('beforeprint', () => { document.querySelectorAll('detail
 window.addEventListener('afterprint', () => { hzOpened.splice(0).forEach((d) => { d.open = false; }); });
 
 </script>
-<script src="mapa.js?v=202612161955"></script>
+<script src="mapa.js?v=202612180200"></script>
 <script>
 (function () {
   const estado = {vista: 'todos', anio: ''};
