@@ -28,7 +28,7 @@
     const feats = window.HZ_DATA.comunas_geo.features;
     const w = el.clientWidth || 600, h = Math.min(Math.round(w * 0.72), 560);
     const b = window.HZ_DATA.bbox;
-    const ext = estado.modo === 'hex' && b ? {type: 'MultiPoint', coordinates: [[b[0], b[1]], [b[2], b[3]]]} : {type: 'FeatureCollection', features: feats};
+    const ext = estado.modo !== 'comunas' && b ? {type: 'MultiPoint', coordinates: [[b[0], b[1]], [b[2], b[3]]]} : {type: 'FeatureCollection', features: feats};
     const proj = d3.geoMercator().fitExtent([[4, 4], [w - 4, h - 4]], ext);
     const path = d3.geoPath(proj);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).style('overflow', 'hidden');
@@ -50,6 +50,25 @@
       return;
     }
 
+    if (estado.modo === 'circ') {
+      svg.selectAll('path.c').data(feats).join('path').attr('class', 'c').attr('d', path)
+        .style('fill', 'var(--color-panel)').attr('stroke', 'var(--cds-chart-axis)').attr('stroke-width', 0.8);
+      const datos = (M().circ || {})[estado.triage] || [];
+      const r = d3.scaleSqrt([0, d3.max(datos, (c) => c.n) || 1], [0, Math.max(10, w / 45)]);
+      const dom = (c) => [['Rojo', c.rojo], ['Amarillo', c.amarillo], ['Verde', c.verde]].sort((a, b) => b[1] - a[1])[0];
+      const TC = {Rojo: 'var(--color-bad)', Amarillo: '#c58a00', Verde: 'var(--color-ok)'};
+      svg.append('g').selectAll('circle').data(datos.slice().sort((a, b) => b.n - a.n)).join('circle')
+        .attr('transform', (c) => `translate(${proj([c.lon, c.lat])})`).attr('r', (c) => r(c.n))
+        .style('fill', (c) => c.rojo + c.amarillo + c.verde ? TC[dom(c)[0]] : 'var(--cds-chart-muted)').style('fill-opacity', 0.6)
+        .attr('stroke', 'var(--color-bg)').attr('stroke-width', 0.8)
+        .on('pointerenter pointermove', (ev, c) => tip.show(ev, `${c.n} rescates · rojo ${c.rojo} · amarillo ${c.amarillo} · verde ${c.verde}${c.sin ? ` · sin triage ${c.sin}` : ''}`))
+        .on('pointerleave', tip.hide);
+      svg.selectAll('text.lbl').data(feats.filter((f) => ['Lo Barnechea', 'Las Condes', 'Vitacura', 'Providencia', 'Ñuñoa', 'La Reina'].includes(f.properties.comuna))).join('text')
+        .attr('class', 'lbl').attr('text-anchor', 'middle').style('opacity', 0.75)
+        .attr('transform', (f) => `translate(${proj([f.properties.lon, f.properties.lat])})`).text((f) => f.properties.comuna);
+      return;
+    }
+
     svg.selectAll('path.c').data(feats).join('path').attr('class', 'c').attr('d', path)
       .style('fill', 'var(--color-panel)').attr('stroke', 'var(--cds-chart-axis)').attr('stroke-width', 0.8);
     const pxPorKm = Math.abs(proj([-70.55, -33.40])[1] - proj([-70.55, -33.40 + 1 / 110.574])[1]);
@@ -67,6 +86,14 @@
 
   dash.draw('mapaleyenda', (el) => {
     el.replaceChildren();
+    if (estado.modo === 'circ') {
+      const cs = (M().circ || {})[estado.triage] || [];
+      const t = document.createElement('span');
+      t.textContent = cs.length ? `${d3.sum(cs, (c) => c.n)} rescates en ${cs.length} zonas de ~250 m · tamaño = n.º de rescates · color = triage más frecuente · solo zonas con 3 o más rescates`
+        : 'Sin datos de ubicación para esta vista';
+      el.append(t);
+      return;
+    }
     const n = estado.modo === 'comunas'
       ? d3.sum(Object.values(M().comunas[estado.triage]), (r) => r.n)
       : d3.sum(M().hex[estado.triage], (r) => r.n);
@@ -81,7 +108,7 @@
   });
 
   const qs = new URLSearchParams(location.search);
-  if (qs.get('mapa') === 'hex') estado.modo = 'hex';
+  if (['hex', 'circ'].includes(qs.get('mapa'))) estado.modo = qs.get('mapa');
   if (['Rojo', 'Amarillo', 'Verde'].includes(qs.get('triage'))) estado.triage = qs.get('triage');
   document.querySelectorAll('#mapa-card .hz-seg').forEach((seg) => {
     seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === estado[seg.dataset.group]));

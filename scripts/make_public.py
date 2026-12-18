@@ -7,6 +7,8 @@ pre = json.load(open(os.path.join('pub', 'calcs.json')))
 FILTROS = ['Todos', 'Rojo', 'Amarillo', 'Verde']
 R = 0.6; LAT0, LON0 = -33.40, -70.55
 kx, ky = 111.32 * math.cos(math.radians(LAT0)), 110.574
+CLAT, CLON = 0.25 / ky, 0.25 / kx   # celda de ~250 m para los círculos
+CIRC_MIN = 3
 def hexkey(lat, lon):
     x, y = (lon - LON0) * kx, (lat - LAT0) * ky
     q = (math.sqrt(3) / 3 * x - y / 3) / R; rr = (2 / 3 * y) / R; s = -q - rr
@@ -32,7 +34,21 @@ def mapa(sub_all):
             k, c = hexkey(r['lat'], r['lon'])
             bins.setdefault(k, {'c': c, 'rs': []})['rs'].append(r)
         hx[f] = [{'lat': b['c'][0], 'lon': b['c'][1], **agg(b['rs'])} for b in bins.values()]
-    return {'comunas': com, 'hex': hx, 'hex_km': R, 'n_ubicados': sum(1 for r in v if r['lat'] is not None), 'n_tiempo': len(v)}
+    # Círculos agrupados: celdas de ~250 m (nunca la dirección exacta), solo celdas con ≥ CIRC_MIN rescates.
+    # Usa todos los casos incluidos con coordenadas (tengan o no tiempo de llegada). Posición = centro de la celda.
+    ub = [r for r in sub_all if r['incluido'] and r['lat'] is not None and -33.48 <= r['lat'] <= -33.30 and -70.66 <= r['lon'] <= -70.42]
+    circ = {}
+    for f in FILTROS:
+        cel = {}
+        for r in ub:
+            if f != 'Todos' and r['triage'] != f: continue
+            k = (math.floor(r['lat'] / CLAT), math.floor(r['lon'] / CLON))
+            c = cel.setdefault(k, {'Rojo': 0, 'Amarillo': 0, 'Verde': 0, 'Sin triage': 0})
+            c[r['triage'] if r['triage'] in c else 'Sin triage'] += 1
+        circ[f] = [{'lat': round((k[0] + 0.5) * CLAT, 5), 'lon': round((k[1] + 0.5) * CLON, 5), 'n': sum(c.values()),
+                    'rojo': c['Rojo'], 'amarillo': c['Amarillo'], 'verde': c['Verde'], 'sin': c['Sin triage']}
+                   for k, c in cel.items() if sum(c.values()) >= CIRC_MIN]
+    return {'comunas': com, 'hex': hx, 'hex_km': R, 'circ': circ, 'circ_m': 250, 'circ_min': CIRC_MIN, 'n_ubicados': sum(1 for r in v if r['lat'] is not None), 'n_tiempo': len(v)}
 VISTAS = {'todos': (lambda r: True, 'Todos los informes (formulario y app)'), 'app': (lambda r: r['fuente'] == 'app', 'Solo casos registrados con la app')}
 for y in pre['anios']:
     VISTAS[f'todos-{y}'] = ((lambda y: lambda r: r['anio'] == y)(y), f'Informes del año {y}')

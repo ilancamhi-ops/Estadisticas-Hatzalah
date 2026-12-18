@@ -29,6 +29,19 @@ d.loc[dup, 'id'] = d.loc[dup, 'id'] + '-' + d.loc[dup].groupby('id').cumcount().
 for i in d.index[(d.fuente=='formulario') & (d.fecha.dt.year < 2023)]:
     y = str(d.at[i,'id'])[:4]
     if y.isdigit(): d.at[i,'fecha'] = d.at[i,'fecha'].replace(year=int(y))
+# Fecha posterior al envío del informe (imposible): si la hora del llamado es anterior a la hora de envío, se usa el día del envío.
+# Si no se puede deducir, queda como está y se avisa.
+for i in d.index[(d.fuente=='formulario') & d.envio.notna() & d.fecha.notna() & (d.fecha > d.envio.dt.normalize())]:
+    q = d.at[i,'qtr1m']; e = d.at[i,'envio']
+    if pd.notna(q) and q <= e.hour*60 + e.minute: d.at[i,'fecha'] = e.normalize()
+    else: print('Aviso: fecha posterior al envío, sin corregir:', d.at[i,'id'])
+# Mes que no calza con el n.º de rescate (AAAA-M-N) y fecha >30 días antes del envío: se usa el mes del n.º de rescate
+for i in d.index[(d.fuente=='formulario') & d.envio.notna() & d.fecha.notna()]:
+    m = re.match(r'^(\d{4})-(\d{1,2})-', str(d.at[i,'id'])); f0 = d.at[i,'fecha']
+    if not m or int(m.group(2)) == f0.month or (d.at[i,'envio'] - f0).days <= 30: continue
+    try: nf = f0.replace(year=int(m.group(1)), month=int(m.group(2)))
+    except ValueError: continue
+    if nf <= d.at[i,'envio']: d.at[i,'fecha'] = nf
 
 # Triage
 d['triage'] = d['triage'].where(~d['triage'].astype(str).str.contains('No definido', na=False))
@@ -148,15 +161,51 @@ def rut_ok(x):
     for c in reversed(cuerpo): t += int(c) * m; m = 2 if m == 7 else m + 1
     esp = {10: 'K', 11: '0'}.get(11 - t % 11, str(11 - t % 11))
     return 'rut:' + cuerpo if dv == esp and len(cuerpo) >= 7 else ''
-nom = d.nombre.fillna('').str.lower().str.replace(r'\s+', ' ', regex=True).str.strip()
-nom = nom.where(~nom.isin(['nn', 'n/n', 'ne', 'nd', 'sin nombre', 'desconocido', '-', 'n n']) & (nom.str.len() >= 5), '')
+import unicodedata
+def _norm(x):
+    t = unicodedata.normalize('NFKD', str(x) if pd.notna(x) else '').encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'\s+', ' ', re.sub(r'[^a-z ]', ' ', t)).strip()
+nom = d.nombre.map(_norm)
+nom = nom.where(~nom.isin(['nn', 'n n', 'ne', 'nd', 'sin nombre', 'desconocido', 'no', 'paciente', 'nn nn']) & (nom.str.len() >= 5) & (nom.str.count(' ') >= 1), '')
+# Mismo paciente escrito distinto ("nombre apellido" / "nombre apellido apellido2"): si todas las palabras del nombre
+# corto están en un único nombre más largo, con el mismo primer nombre, sexo igual y edad compatible, se unen.
+_info = d.assign(_n=nom)[nom != ''].groupby('_n').agg(edad=('edad', 'median'), sexo=('sexo', 'first'))
+_canon = {}
+for n in sorted(_info.index, key=len):
+    a = n.split(); cands = []
+    for m in _info.index:
+        b = m.split()
+        if m == n or len(b) <= len(a) or a[0] != b[0] or not set(a) <= set(b): continue
+        if _info.at[n, 'sexo'] != _info.at[m, 'sexo'] and pd.notna(_info.at[n, 'sexo']) and pd.notna(_info.at[m, 'sexo']): continue
+        e1, e2 = _info.at[n, 'edad'], _info.at[m, 'edad']
+        if pd.notna(e1) and pd.notna(e2) and abs(e1 - e2) > 3: continue
+        cands.append(m)
+    if len(cands) == 1: _canon[n] = cands[0]
+def _raiz(n):
+    while n in _canon: n = _canon[n]
+    return n
+nom = nom.map(_raiz)
 ruts = d.rut.map(rut_ok)
 # Si un nombre aparece alguna vez con RUT válido, sus informes sin RUT se unen a ese RUT
 nom_a_rut = {n: r for n, r in zip(nom, ruts) if n and r}
 key = pd.Series([r or nom_a_rut.get(n) or ('nom:' + n if n else '') for r, n in zip(ruts, nom)], index=d.index)
 d['_key'] = key
-cnt = key[key != ''].value_counts()
-d['recurrente'] = key.map(lambda k: bool(k) and cnt.get(k, 0) > 1)
+# Informes duplicados (el mismo rescate informado dos veces): mismo paciente, mismo día y llamado con ≤30 min de diferencia.
+# Se conserva el informe más completo; el otro se excluye de todos los cálculos.
+_llen = d.notna().sum(axis=1)
+for k, g in d[(d._key != '') & (d.excl == '')].groupby('_key'):
+    g = g.sort_values(['fecha', 'qtr1m'])
+    idx = list(g.index)
+    for a, b in zip(idx, idx[1:]):
+        if d.at[a, 'excl'] or d.at[b, 'excl']: continue
+        if d.at[a, 'fecha'] != d.at[b, 'fecha'] or pd.isna(d.at[a, 'qtr1m']) or pd.isna(d.at[b, 'qtr1m']): continue
+        if abs(d.at[a, 'qtr1m'] - d.at[b, 'qtr1m']) <= 30:
+            d.at[a if _llen[a] < _llen[b] else b, 'excl'] = 'duplicado'
+cnt = key[(key != '') & (d.excl != 'duplicado')].value_counts()
+d['recurrente'] = key.map(lambda k: bool(k) and cnt.get(k, 0) > 1) & (d.excl != 'duplicado')
+# Id anónimo de paciente (solo en casos_all.json, nunca en la página): para contar pacientes únicos en la demografía
+_pk = {k: f'K{i}' for i, k in enumerate(sorted(set(key) - {''}))}
+d['_pac'] = [_pk[k] if k else f'U{i}' for i, k in zip(d.index, key)]
 recs = [k for k in cnt.index if cnt[k] > 1]
 pid = {k: f'P{i+1:03d}' for i, k in enumerate(sorted(recs, key=lambda k: -cnt[k]))}
 d['t_escena_ok'] = d.t_escena.where(d.t_escena <= 240)
@@ -165,7 +214,7 @@ def _llam(r):
     return _dt.datetime.combine(r.fecha.date(), _dt.time(int(r.qtr1m // 60), int(r.qtr1m % 60))).replace(tzinfo=TZ)
 d['_t'] = [_llam(r) for _, r in d.iterrows()]
 gap = {}
-for k, g in d[d._key != ''].groupby('_key'):
+for k, g in d[(d._key != '') & (d.excl != 'duplicado')].groupby('_key'):
     ts = sorted([(t, i) for i, t in zip(g.index, g._t) if t is not None])
     for (t0, i0), (t1, _) in zip(ts, ts[1:]):
         gap[i0] = (t1 - t0).total_seconds() / 3600
@@ -213,7 +262,7 @@ for i, r in d.iterrows():
         't_salida': r2(r.t_salida), 't_llegada_r1': r2(r.t_llegada), 't_llegada_amb': r2(r.t_amb),
         't_escena': r2(r.t_escena_ok), 'escena_cierre_tardio': bool(r.t_escena > 240) if pd.notna(r.t_escena) else False,
         'amb_antes_r1': None if pd.isna(r.t_amb_vs_r1) else bool(r.t_amb_vs_r1 < 0),
-        'recurrente': bool(r.recurrente), 'paciente_rec': pid.get(r._key),
+        'recurrente': bool(r.recurrente), 'paciente_rec': pid.get(r._key) if r.recurrente else None, 'pac': r._pac,
         'llamado': t.strftime('%Y-%m-%d %H:%M') if t else None, 'shabbat': es_shabbat(t),
         'dia': ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][t.weekday()] if t else None,
         'franja': None if pd.isna(r.qtr1m) else ('Madrugada 00–07' if r.qtr1m < 480 else 'Día 08–19' if r.qtr1m < 1200 else 'Noche 20–23'),

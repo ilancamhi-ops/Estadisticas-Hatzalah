@@ -10,7 +10,7 @@ huella={str(i):(str(C[i]) if i<len(C) else None) for i in USADAS}
 fh='columnas_'+os.path.splitext(os.path.basename(sys.argv[1]))[0]+'.json'
 if os.path.exists(fh) and '--aceptar-columnas' not in sys.argv:
     antes=json.load(open(fh))
-    cambios=[f'columna {i}: antes "{antes.get(i)}", ahora "{huella[i]}"' for i in huella if antes.get(i)!=huella[i]]
+    cambios=[f'columna {i}: antes "{antes.get(i)}", ahora "{huella[i]}"' for i in huella if i in antes and antes.get(i)!=huella[i]]  # columnas recién usadas no se comparan
     if cambios:
         sys.exit('ERROR: cambiaron columnas del Excel '+sys.argv[1]+':\n  '+'\n  '.join(cambios)+'\nRevisar analyze.py; si está bien, correr de nuevo con --aceptar-columnas.')
 json.dump(huella,open(fh,'w'),ensure_ascii=False,indent=0)
@@ -22,7 +22,7 @@ def _edad(x):
     if m.group(2): v=0
     return v if v<=110 else np.nan
 d=pd.DataFrame({
- 'id':g(2).astype(str),'fecha':pd.to_datetime(g(7),errors='coerce'),
+ 'id':g(2).astype(str),'fecha':pd.to_datetime(g(7),errors='coerce'),'envio':pd.to_datetime(g(0),errors='coerce'),
  'qtr1':g(8),'qtr2':g(9),'qtr3':g(10),'qtr4':g(11),'qtr5':g(12),
  'traslado':g(13),'destino':g(14),'comuna':g(16),'lugar':g(18),'motivo':g(20),
  'nombre':g(21),'rut':g(24),'edad':g(22).map(_edad),'sexo':g(23),'triage':g(25),
