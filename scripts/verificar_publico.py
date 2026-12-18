@@ -23,6 +23,8 @@ for vista, v in D['views'].items():
     m = v['mapa']
     n = sum(1 for f in m['hex'].values() for h in f if h['n'] < 3) + sum(1 for f in m['comunas'].values() for c in f.values() if c['n'] < 3)
     if n: chicos[vista] = n
+    for f, cs in m.get('circ', {}).items():
+        if any(c['n'] < 3 for c in cs): errores.append(f'círculo del mapa con menos de 3 rescates en {vista}.{f}')
 recorrer({k: v for k, v in D.items() if k != 'views'}, 'raiz')
 if chicos: print('Aviso: grupos del mapa con menos de 3 casos (se publican igual):', chicos)
 if errores:

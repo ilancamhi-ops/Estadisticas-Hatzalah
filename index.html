@@ -176,7 +176,7 @@ body{line-height:1.55;-webkit-font-smoothing:antialiased;background:#eef1f6}
     <p class="hz-sub">Minutos desde el llamado hasta la llegada de R1. Pasa el mouse sobre una zona para ver el detalle.</p>
     <div class="hz-ctrl">
       <div class="hz-seg" data-group="modo" role="group" aria-label="Tipo de mapa">
-        <button data-v="comunas" class="on">Comunas</button><button data-v="hex">Hexágonos (~1 km)</button>
+        <button data-v="comunas" class="on">Comunas</button><button data-v="hex">Hexágonos (~1 km)</button><button data-v="circ">Círculos (~250 m)</button>
       </div>
       <div class="hz-seg" data-group="triage" role="group" aria-label="Filtrar por triage">
         <button data-v="Todos" class="on">Todos</button><button data-v="Rojo" class="t-rojo">Rojo</button><button data-v="Amarillo" class="t-amarillo">Amarillo</button><button data-v="Verde" class="t-verde">Verde</button>
@@ -304,6 +304,7 @@ body{line-height:1.55;-webkit-font-smoothing:antialiased;background:#eef1f6}
       <li><b>Excluidos</b>: simulacros o pruebas, informes vacíos, informes duplicados, y casos sin signos vitales, sin nivel de conciencia (AVDI), sin traslado y sin indicación médica.</li>
       <li><b>Médico de turno</b>: casos en que se consultó al médico de turno (campo "Médico HATZALAH"), todos juntos. "A SU" incluye traslado en móvil y derivación por sus medios.</li>
       <li><b>Nuevo llamado</b>: mismo paciente (comparando RUT, o el nombre si no hay RUT, antes de quitarlos) con otro informe dentro de 72 h o 7 días, incluidos informes excluidos del análisis.</li>
+      <li><b>Mapa de círculos</b>: los rescates se agrupan en celdas de ~250 m; cada círculo está en el centro de su celda (no en la dirección), su tamaño es el n.º de rescates y su color el triage más frecuente. Solo se muestran celdas con 3 o más rescates.</li>
       <li><b>Tiempo en escena</b>: se omiten valores &gt;4 h (probable cierre tardío del informe).</li>
       <li>Esta página solo contiene resultados agregados: no incluye casos individuales, nombres de pacientes, RUT ni direcciones. Los médicos de turno no aparecen por separado. "Paciente recurrente" se calculó antes de quitarlos.</li>
     </ul>
@@ -312,9 +313,9 @@ body{line-height:1.55;-webkit-font-smoothing:antialiased;background:#eef1f6}
 
 
 </div>
-<script src="d3.min.js?v=202612180200"></script>
-<script src="dash-shim.js?v=202612180200"></script>
-<script src="data.js?v=202612180200"></script>
+<script src="d3.min.js?v=202612180210"></script>
+<script src="dash-shim.js?v=202612180210"></script>
+<script src="data.js?v=202612180210"></script>
 <script>
 
 const fmtPct = d3.format('.0%');
@@ -852,7 +853,7 @@ window.addEventListener('beforeprint', () => { document.querySelectorAll('detail
 window.addEventListener('afterprint', () => { hzOpened.splice(0).forEach((d) => { d.open = false; }); });
 
 </script>
-<script src="mapa.js?v=202612180200"></script>
+<script src="mapa.js?v=202612180210"></script>
 <script>
 (function () {
   const estado = {vista: 'todos', anio: ''};
